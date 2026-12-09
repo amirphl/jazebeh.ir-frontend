@@ -33,7 +33,7 @@ interface MessageTextCardProps {
   withLinkExplanation: string;
   withoutLinkExplanation: string;
   textExceedsLimit: string;
-  error?: string;
+  warning?: string;
 }
 
 const MessageTextCard: React.FC<MessageTextCardProps> = ({
@@ -60,7 +60,7 @@ const MessageTextCard: React.FC<MessageTextCardProps> = ({
   withLinkExplanation,
   withoutLinkExplanation,
   textExceedsLimit,
-  error,
+  warning,
 }) => {
   const charCountResult = calculateTotalCharacterCount(
     text || '',
@@ -91,7 +91,6 @@ const MessageTextCard: React.FC<MessageTextCardProps> = ({
             placeholder={placeholder}
             value={text || ''}
             onChange={onTextChange}
-            error={error}
             required
             ref={textAreaRef}
             // inputClassName='pb-8 pr-12'
@@ -101,6 +100,11 @@ const MessageTextCard: React.FC<MessageTextCardProps> = ({
             لغو۱۱
           </span>
         </div>
+        {warning && (
+          <p role='status' className='text-sm text-amber-700'>
+            {warning}
+          </p>
+        )}
         {insertLink && !hasLinkMarker && (
           <p className='text-sm text-red-600'>{linkCharacterInsertedMessage}</p>
         )}

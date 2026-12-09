@@ -48,7 +48,7 @@ const ContentStep: React.FC = () => {
   const { uploadMedia, isUploading } = useMediaUpload(accessToken);
   const { navigate } = useNavigation();
   const platform = campaignData.segment.platform || 'sms';
-  const [forbiddenContentError, setForbiddenContentError] = useState('');
+  const [forbiddenContentWarning, setForbiddenContentWarning] = useState('');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewName, setPreviewName] = useState<string | null>(null);
   const [previewType, setPreviewType] = useState<CampaignMediaType | null>(
@@ -69,12 +69,12 @@ const ContentStep: React.FC = () => {
 
   useEffect(() => {
     if (platform !== 'sms' || !campaignData.content.text.trim()) {
-      setForbiddenContentError('');
+      setForbiddenContentWarning('');
       return;
     }
 
     const timeoutId = window.setTimeout(() => {
-      setForbiddenContentError(
+      setForbiddenContentWarning(
         containsForbiddenContent(campaignData.content.text)
           ? t.forbiddenContent
           : ''
@@ -436,7 +436,7 @@ const ContentStep: React.FC = () => {
               withLinkExplanation={t.withLinkExplanation}
               withoutLinkExplanation={t.withoutLinkExplanation}
               textExceedsLimit={t.textExceedsLimit}
-              error={forbiddenContentError}
+              warning={forbiddenContentWarning}
             />
           ) : (
             renderPlatformMessageCard()

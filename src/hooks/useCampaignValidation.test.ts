@@ -85,6 +85,16 @@ describe('useCampaignValidation transitions', () => {
     );
   });
 
+  it('allows progression from content containing a prohibited term', () => {
+    const campaign = createValidCampaign();
+    campaign.content.text = 'Learn about bitcoin today';
+    const { result } = renderHook(() => useCampaignValidation(campaign, 2));
+
+    expect(result.current.canProceedToNextStep(2)).toBe(true);
+    expect(result.current.isStepAccessible(3)).toBe(true);
+    expect(result.current.getStepErrors(2)).toEqual([]);
+  });
+
   it('requires every preceding step before the payment step can finish', () => {
     const campaign = createValidCampaign();
     campaign.segment.campaignTitle = '';
