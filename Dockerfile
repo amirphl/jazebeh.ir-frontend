@@ -23,7 +23,9 @@ RUN npm config set registry ${NPM_REGISTRY} && \
     npm config set fetch-retry-factor 2 && \
     # The React build runs ESLint and therefore needs lint/config packages from
     # devDependencies even though NODE_ENV is production in this stage.
-    npm ci --include=dev --no-audit --no-fund
+    # Existing tooling declares peer ranges that exclude the current ESLint and
+    # TypeScript versions. Keep the locked versions when installing the builder.
+    npm ci --legacy-peer-deps --include=dev --no-audit --no-fund
 
 # Copy source code
 COPY . .
