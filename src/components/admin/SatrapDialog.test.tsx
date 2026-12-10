@@ -54,4 +54,60 @@ describe('SatrapDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close details' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('closes for backdrop clicks but not clicks within the dialog bounds', () => {
+    const onClose = jest.fn();
+    render(
+      <SatrapDialog
+        open
+        title='Customer details'
+        closeLabel='Close details'
+        onClose={onClose}
+      >
+        <p>Details content</p>
+      </SatrapDialog>
+    );
+
+    const dialog = screen.getByRole('dialog', { name: 'Customer details' });
+    jest.spyOn(dialog, 'getBoundingClientRect').mockReturnValue({
+      left: 100,
+      right: 500,
+      top: 100,
+      bottom: 400,
+      width: 400,
+      height: 300,
+      x: 100,
+      y: 100,
+      toJSON: () => ({}),
+    });
+
+    fireEvent.click(dialog, { clientX: 150, clientY: 150 });
+    fireEvent.click(screen.getByText('Details content'), {
+      clientX: 150,
+      clientY: 150,
+    });
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(dialog, { clientX: 50, clientY: 50 });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+it('does not close on Escape or backdrop while closing is disabled', () => {
+  const onClose = jest.fn();
+  render(
+    <SatrapDialog
+      open
+      title='Busy'
+      closeLabel='Close'
+      closeDisabled
+      onClose={onClose}
+    >
+      Working
+    </SatrapDialog>
+  );
+  const dialog = screen.getByRole('dialog', { name: 'Busy' });
+  fireEvent(dialog, new Event('cancel', { bubbles: false, cancelable: true }));
+  fireEvent.click(dialog, { clientX: -1, clientY: -1 });
+  expect(onClose).not.toHaveBeenCalled();
 });
