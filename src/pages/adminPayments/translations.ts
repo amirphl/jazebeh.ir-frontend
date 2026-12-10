@@ -96,6 +96,7 @@ export interface AdminPaymentsCopy {
       approve: string;
       reject: string;
       reason: string;
+      note: string;
     };
     errors: {
       listFailed: string;
@@ -131,6 +132,7 @@ export interface AdminPaymentsCopy {
       operation: string;
       source: string;
       invoice: string;
+      htmlInvoice: string;
       externalRef: string;
     };
     invoice: {
@@ -143,6 +145,82 @@ export interface AdminPaymentsCopy {
       uploadAndAttach: string;
       attaching: string;
       cancel: string;
+      view: string;
+      delete: string;
+      mutuallyExclusive: string;
+      deleteTitle: string;
+      deleteMessage: string;
+      deleteFileMessage: string;
+      deleteUnavailable: string;
+      deleted: string;
+      deleteFailed: string;
+      associationConflict: string;
+      structuredInvoiceExists: string;
+      invalidAssociation: string;
+      invalidTransaction: string;
+      transactionNotFound: string;
+      alreadyDetached: string;
+    };
+    htmlInvoice: {
+      openModal: string;
+      editorTitle: string;
+      documentTitle: string;
+      invoiceNumber: string;
+      date: string;
+      seller: string;
+      buyer: string;
+      name: string;
+      nationalId: string;
+      registrationNumber: string;
+      postalCode: string;
+      website: string;
+      phone: string;
+      address: string;
+      row: string;
+      code: string;
+      description: string;
+      unit: string;
+      quantity: string;
+      unitPrice: string;
+      discount: string;
+      total: string;
+      final: string;
+      charges: string;
+      subtotal: string;
+      tax: string;
+      payable: string;
+      payment: string;
+      bankName: string;
+      iban: string;
+      accountNumber: string;
+      accountName: string;
+      invalidAmount: string;
+      invalidQuantity: string;
+      lookupLoading: string;
+      lookupFailed: string;
+      assetsLoading: string;
+      assetsFailed: string;
+      savedInvoice: string;
+      deleting: string;
+      deleteHtmlTitle: string;
+      deleteHtmlMessage: string;
+      createFailed: string;
+      deleteFailed: string;
+      invoiceConflict: string;
+      created: string;
+      deleted: string;
+      sellerSignature: string;
+      buyerSignature: string;
+      previewUnavailable: string;
+      currency: string;
+      addItem: string;
+      removeItem: string;
+      unavailable: string;
+      submit: string;
+      submitting: string;
+      close: string;
+      manualOverride: string;
+      useCalculated: string;
     };
     customerInfo: {
       openModal: string;
@@ -181,6 +259,7 @@ export interface AdminPaymentsCopy {
       unauthorized: string;
       network: string;
       fileRequired: string;
+      fileViewFailed: string;
     };
     success: {
       invoiceAttached: string;
@@ -283,6 +362,7 @@ const en: AdminPaymentsCopy = {
       approve: 'Approve',
       reject: 'Reject',
       reason: 'Reason (optional)',
+      note: 'Attached note',
     },
     errors: {
       listFailed: 'Failed to load deposit receipts.',
@@ -317,7 +397,8 @@ const en: AdminPaymentsCopy = {
       status: 'Status',
       operation: 'Operation',
       source: 'Source',
-      invoice: 'Invoice',
+      invoice: 'Invoice Attachment',
+      htmlInvoice: 'HTML Invoice',
       externalRef: 'External Ref',
     },
     invoice: {
@@ -330,6 +411,94 @@ const en: AdminPaymentsCopy = {
       uploadAndAttach: 'Upload & Attach',
       attaching: 'Attaching...',
       cancel: 'Cancel',
+      view: 'View invoice file',
+      delete: 'Delete invoice',
+      mutuallyExclusive: 'Another invoice is already saved',
+      deleteTitle: 'Delete saved invoice?',
+      deleteMessage:
+        'The backend deletion operation is not available yet. The saved invoice remains unchanged.',
+      deleteFileMessage:
+        'Remove the uploaded invoice currently attached to this transaction?',
+      deleteUnavailable: 'Deletion unavailable',
+      deleted: 'Uploaded invoice removed.',
+      deleteFailed:
+        'Could not remove the uploaded invoice. The transaction was refreshed.',
+      associationConflict:
+        'Invoice association conflict. Removal and replacement are unavailable.',
+      structuredInvoiceExists:
+        'A structured invoice is associated with this transaction. The list was refreshed.',
+      invalidAssociation:
+        'The stored file association is invalid. The list was refreshed.',
+      invalidTransaction: 'The transaction UUID is invalid.',
+      transactionNotFound:
+        'The transaction was not found. The list was refreshed.',
+      alreadyDetached: 'This transaction has no attached invoice.',
+    },
+    htmlInvoice: {
+      openModal: 'Create HTML invoice',
+      editorTitle: 'HTML Invoice',
+      documentTitle: 'Pro Forma Invoice',
+      invoiceNumber: 'Invoice number',
+      date: 'Date',
+      seller: 'Seller details',
+      buyer: 'Buyer details',
+      name: 'Person / company',
+      nationalId: 'National ID',
+      registrationNumber: 'Registration number',
+      postalCode: 'Postal code',
+      website: 'Website',
+      phone: 'Phone',
+      address: 'Address',
+      row: 'No.',
+      code: 'Service code',
+      description: 'Goods / service',
+      unit: 'Unit',
+      quantity: 'Quantity',
+      unitPrice: 'Unit price',
+      discount: 'Discount',
+      total: 'Total',
+      final: 'Final amount',
+      charges: 'Other charges',
+      subtotal: 'Services subtotal',
+      tax: 'Tax and duties',
+      payable: 'Amount payable',
+      payment: 'Payment details',
+      bankName: 'Bank',
+      iban: 'IBAN',
+      accountNumber: 'Account number',
+      accountName: 'Account name',
+      invalidAmount:
+        'Enter a rial amount divisible by 10 within the supported range.',
+      invalidQuantity: 'Enter a valid decimal quantity.',
+      lookupLoading: 'Checking saved invoice…',
+      lookupFailed:
+        'Could not verify the saved invoice. Refresh and try again.',
+      assetsLoading: 'Loading the invoice logo and stamp…',
+      assetsFailed: 'Could not load the invoice logo and stamp.',
+      savedInvoice: 'View saved HTML invoice',
+      deleting: 'Deleting…',
+      deleteHtmlTitle: 'Delete saved HTML invoice?',
+      deleteHtmlMessage:
+        'The saved HTML invoice will be removed from this transaction.',
+      createFailed: 'Could not save the HTML invoice.',
+      deleteFailed: 'Could not delete the HTML invoice.',
+      invoiceConflict:
+        'Another invoice was saved for this transaction. Your draft is preserved, and saving is paused.',
+      created: 'HTML invoice saved.',
+      deleted: 'HTML invoice deleted.',
+      sellerSignature: 'Seller signature and stamp',
+      buyerSignature: 'Buyer signature and stamp',
+      previewUnavailable:
+        'Amounts are calculated from the entered values. The invoice number is assigned when saved.',
+      currency: 'Amounts in rial',
+      addItem: 'Add line item',
+      removeItem: 'Remove',
+      unavailable: 'Unavailable',
+      submit: 'Submit HTML invoice',
+      submitting: 'Saving…',
+      close: 'Close',
+      manualOverride: 'Manual override',
+      useCalculated: 'Use calculated value',
     },
     customerInfo: {
       openModal: 'View customer details',
@@ -369,6 +538,7 @@ const en: AdminPaymentsCopy = {
       unauthorized: 'Unauthorized request.',
       network: 'Network error occurred.',
       fileRequired: 'Please select an invoice file.',
+      fileViewFailed: 'Failed to view invoice file.',
     },
     success: {
       invoiceAttached: 'Invoice attached successfully.',
@@ -471,6 +641,7 @@ const fa: AdminPaymentsCopy = {
       approve: 'تأیید',
       reject: 'رد',
       reason: 'دلیل (اختیاری)',
+      note: 'یادداشت ضمیمه',
     },
     errors: {
       listFailed: 'دریافت لیست رسیدها ناموفق بود.',
@@ -505,7 +676,8 @@ const fa: AdminPaymentsCopy = {
       status: 'وضعیت',
       operation: 'عملیات',
       source: 'منبع',
-      invoice: 'فاکتور',
+      invoice: 'فاکتور فایل',
+      htmlInvoice: 'فاکتور HTML',
       externalRef: 'مرجع خارجی',
     },
     invoice: {
@@ -518,6 +690,89 @@ const fa: AdminPaymentsCopy = {
       uploadAndAttach: 'بارگذاری و ضمیمه شود',
       attaching: 'در حال ضمیمه کردن...',
       cancel: 'انصراف',
+      view: 'مشاهده فایل فاکتور',
+      delete: 'حذف فاکتور',
+      mutuallyExclusive: 'فاکتور دیگری قبلاً ذخیره شده است',
+      deleteTitle: 'فاکتور ذخیره‌شده حذف شود؟',
+      deleteMessage:
+        'عملیات حذف در API مدیریت هنوز در دسترس نیست و فاکتور ذخیره‌شده بدون تغییر باقی می‌ماند.',
+      deleteFileMessage:
+        'فاکتور بارگذاری‌شده‌ای که اکنون به این تراکنش متصل است جدا شود؟',
+      deleteUnavailable: 'حذف در دسترس نیست',
+      deleted: 'فایل فاکتور حذف شد.',
+      deleteFailed: 'حذف فایل فاکتور انجام نشد. تراکنش به‌روزرسانی شد.',
+      associationConflict:
+        'تعارض در اتصال فاکتور. حذف و جایگزینی در دسترس نیست.',
+      structuredInvoiceExists:
+        'برای این تراکنش فاکتور ساختاریافته ثبت شده است. فهرست به‌روزرسانی شد.',
+      invalidAssociation:
+        'اتصال فایل ذخیره‌شده نامعتبر است. فهرست به‌روزرسانی شد.',
+      invalidTransaction: 'شناسه تراکنش نامعتبر است.',
+      transactionNotFound: 'تراکنش پیدا نشد. فهرست به‌روزرسانی شد.',
+      alreadyDetached: 'فاکتوری به این تراکنش متصل نیست.',
+    },
+    htmlInvoice: {
+      openModal: 'ایجاد فاکتور HTML',
+      editorTitle: 'فاکتور HTML',
+      documentTitle: 'پیش‌فاکتور فروش کالا و خدمات',
+      invoiceNumber: 'شماره فاکتور',
+      date: 'تاریخ',
+      seller: 'مشخصات فروشنده',
+      buyer: 'مشخصات خریدار',
+      name: 'نام شخص / شرکت',
+      nationalId: 'شناسه ملی / کد ملی',
+      registrationNumber: 'شماره ثبت',
+      postalCode: 'کد پستی',
+      website: 'وب‌سایت',
+      phone: 'تلفن',
+      address: 'نشانی',
+      row: 'ردیف',
+      code: 'کد خدمت',
+      description: 'شرح کالا / خدمت',
+      unit: 'واحد',
+      quantity: 'تعداد',
+      unitPrice: 'مبلغ واحد',
+      discount: 'تخفیف',
+      total: 'مبلغ کل',
+      final: 'مبلغ نهایی',
+      charges: 'سایر هزینه‌ها',
+      subtotal: 'جمع مبلغ خدمات',
+      tax: 'مالیات و عوارض',
+      payable: 'مبلغ قابل پرداخت',
+      payment: 'اطلاعات پرداخت',
+      bankName: 'بانک',
+      iban: 'شماره شبا',
+      accountNumber: 'شماره حساب',
+      accountName: 'به نام',
+      invalidAmount: 'مبلغ ریالی مضرب ۱۰ و در محدوده پشتیبانی‌شده وارد کنید.',
+      invalidQuantity: 'تعداد اعشاری معتبر وارد کنید.',
+      lookupLoading: 'در حال بررسی فاکتور ذخیره‌شده…',
+      lookupFailed: 'بررسی فاکتور ذخیره‌شده انجام نشد. دوباره تلاش کنید.',
+      assetsLoading: 'در حال دریافت نشان و مهر فاکتور…',
+      assetsFailed: 'دریافت نشان و مهر فاکتور انجام نشد.',
+      savedInvoice: 'مشاهده فاکتور HTML ذخیره‌شده',
+      deleting: 'در حال حذف…',
+      deleteHtmlTitle: 'فاکتور HTML ذخیره‌شده حذف شود؟',
+      deleteHtmlMessage: 'فاکتور HTML ذخیره‌شده از این تراکنش حذف می‌شود.',
+      createFailed: 'ذخیره فاکتور HTML انجام نشد.',
+      deleteFailed: 'حذف فاکتور HTML انجام نشد.',
+      invoiceConflict:
+        'فاکتور دیگری برای این تراکنش ذخیره شده است. پیش‌نویس شما حفظ شد و ذخیره‌سازی متوقف است.',
+      created: 'فاکتور HTML ذخیره شد.',
+      deleted: 'فاکتور HTML حذف شد.',
+      sellerSignature: 'مهر و امضای فروشنده',
+      buyerSignature: 'مهر و امضای خریدار',
+      previewUnavailable:
+        'مبالغ بر اساس داده‌های واردشده محاسبه می‌شوند. شماره فاکتور هنگام ذخیره اختصاص می‌یابد.',
+      currency: 'مبالغ به ریال',
+      addItem: 'افزودن ردیف',
+      removeItem: 'حذف',
+      unavailable: 'در دسترس نیست',
+      submit: 'ثبت فاکتور HTML',
+      submitting: 'در حال ذخیره…',
+      close: 'بستن',
+      manualOverride: 'ورود دستی',
+      useCalculated: 'استفاده از مبلغ محاسبه‌شده',
     },
     customerInfo: {
       openModal: 'مشاهده اطلاعات مشتری',
@@ -556,6 +811,7 @@ const fa: AdminPaymentsCopy = {
       unauthorized: 'دسترسی غیرمجاز.',
       network: 'خطای شبکه رخ داد.',
       fileRequired: 'لطفا فایل فاکتور را انتخاب کنید.',
+      fileViewFailed: 'مشاهده فایل فاکتور ناموفق بود.',
     },
     success: {
       invoiceAttached: 'فاکتور با موفقیت متصل شد.',

@@ -1,6 +1,12 @@
 import { ApiResponse } from './api';
 import { getApiUrl } from '../config/environment';
 import {
+  AdminCreateTransactionInvoiceRequest,
+  AdminDeleteTransactionInvoiceResponse,
+  AdminDetachTransactionInvoiceResponse,
+  AdminTransactionInvoice,
+} from '../types/payments';
+import {
   AdminCaptchaInitResponse,
   AdminCaptchaVerifyRequest,
   AdminLoginInitResponse,
@@ -43,6 +49,15 @@ import {
 // Separate storage keys to avoid clash with normal user tokens
 const ADMIN_ACCESS_TOKEN_KEY = 'admin_access_token';
 const ADMIN_REFRESH_TOKEN_KEY = 'admin_refresh_token';
+
+export type AdminInvoiceImageAsset = 'logo' | 'stamp';
+
+export interface AdminBinaryResponse {
+  success: boolean;
+  message: string;
+  blob?: Blob;
+  error?: { code: string; details?: unknown };
+}
 
 // Global modal/redirect guard
 let adminSessionModalShown = false;
@@ -799,6 +814,120 @@ class AdminApiService {
     });
 
     return this.withFallbackData(response, { success: true, message: 'OK' });
+  }
+
+  async createTransactionInvoice(
+    payload: AdminCreateTransactionInvoiceRequest
+  ): Promise<ApiResponse<AdminTransactionInvoice>> {
+    return this.requestJson<AdminTransactionInvoice>(
+      '/admin/payments/transaction-invoices',
+      {
+        method: 'POST',
+        headers: this.getAdminAuthHeaders(),
+        body: JSON.stringify(payload),
+      }
+    );
+  }
+
+  async getTransactionInvoice(
+    transactionUuid: string
+  ): Promise<ApiResponse<AdminTransactionInvoice>> {
+    return this.requestJson<AdminTransactionInvoice>(
+      `/admin/payments/transaction-invoices/${encodeURIComponent(transactionUuid)}`,
+      {
+        method: 'GET',
+        headers: this.getAdminAuthHeaders('none'),
+      }
+    );
+  }
+
+  async getInvoiceImageAsset(
+    asset: AdminInvoiceImageAsset,
+    options: { signal?: AbortSignal } = {}
+  ): Promise<AdminBinaryResponse> {
+    const url = getApiUrl(
+      `/admin/payments/invoice-assets/${encodeURIComponent(asset)}`
+    );
+    const token = this.getAccessToken();
+
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
+        cache: 'no-store',
+        headers: {
+          Accept: 'image/png',
+          'X-Requested-With': 'XMLHttpRequest',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        signal: this.createTimeoutSignal(20000, options.signal),
+      });
+
+      if (response.status === 401) {
+        this.handleUnauthorized();
+        return {
+          success: false,
+          message: 'UNAUTHORIZED',
+          error: { code: 'UNAUTHORIZED', details: null },
+        };
+      }
+
+      if (!response.ok) {
+        const payload = await this.parseJsonResponse(response);
+        const normalized = this.normalizeErrorPayload(
+          payload,
+          response.status,
+          this.getStatusErrorCode(response.status)
+        );
+        return {
+          success: false,
+          message: normalized.message,
+          error: { code: normalized.code, details: normalized.details },
+        };
+      }
+
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.toLowerCase().startsWith('image/png')) {
+        return { success: false, message: 'INVALID_RESPONSE' };
+      }
+
+      const blob = await response.blob();
+      if (!blob.size) return { success: false, message: 'INVALID_RESPONSE' };
+      return { success: true, message: 'OK', blob };
+    } catch (error) {
+      return {
+        success: false,
+        message:
+          error instanceof DOMException && error.name === 'AbortError'
+            ? 'REQUEST_ABORTED'
+            : error instanceof TypeError
+              ? 'NETWORK_ERROR'
+              : 'UNKNOWN_ERROR',
+      };
+    }
+  }
+
+  async deleteTransactionInvoice(
+    transactionUuid: string
+  ): Promise<ApiResponse<AdminDeleteTransactionInvoiceResponse>> {
+    return this.requestJson<AdminDeleteTransactionInvoiceResponse>(
+      `/admin/payments/transaction-invoices/${encodeURIComponent(transactionUuid)}`,
+      {
+        method: 'DELETE',
+        headers: this.getAdminAuthHeaders('none'),
+      }
+    );
+  }
+
+  async deleteTransactionFileInvoice(
+    transactionUuid: string
+  ): Promise<ApiResponse<AdminDetachTransactionInvoiceResponse>> {
+    return this.requestJson<AdminDetachTransactionInvoiceResponse>(
+      `/admin/payments/transactions/${encodeURIComponent(transactionUuid)}/invoice`,
+      {
+        method: 'DELETE',
+        headers: this.getAdminAuthHeaders('none'),
+      }
+    );
   }
 
   async getCustomersShares(

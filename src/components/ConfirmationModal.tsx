@@ -12,6 +12,7 @@ interface ConfirmationModalProps {
   cancelText: string;
   children?: React.ReactNode;
   loading?: boolean; // optional loading state for confirm action
+  confirmDisabled?: boolean;
   containerClassName?: string;
   mobileTouchTargets?: boolean;
 }
@@ -26,6 +27,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   cancelText,
   children,
   loading = false,
+  confirmDisabled = false,
   containerClassName,
   mobileTouchTargets = false,
 }) => {
@@ -79,7 +81,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           <button
             onClick={onConfirm}
             className={`px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center ${touchTargetClass}`}
-            disabled={loading}
+            disabled={loading || confirmDisabled}
           >
             {loading && (
               <span className='animate-spin inline-block h-4 w-4 border-2 border-white border-t-transparent rounded-full mr-2'></span>

@@ -55,8 +55,8 @@ const WalletPage: React.FC = () => {
     error: historyError,
     goNext: nextHistory,
     goPrev: prevHistory,
+    refresh: refreshHistory,
   } = useWalletHistory(accessToken);
-
   const [chargeAmount, setChargeAmount] = useState<number | ''>('');
   const [chargeInput, setChargeInput] = useState('');
   const [errorState, setError] = useState<WalletError | null>(null);
@@ -256,6 +256,7 @@ const WalletPage: React.FC = () => {
               formatDatetime={iso => formatWalletDatetime(iso, language)}
               onNext={nextHistory}
               onPrev={prevHistory}
+              onRefresh={refreshHistory}
               copy={walletCopy}
             />
           </div>

@@ -1,0 +1,205 @@
+.invoice-document .admin-html-invoice,
+.invoice-document .admin-html-invoice * {
+  box-sizing: border-box;
+}
+.invoice-document .admin-html-invoice__sheet {
+  width: 297mm;
+  min-height: 210mm;
+  overflow: visible;
+  padding: 6mm 8mm 5mm;
+  border-top: 3mm solid #0a76b7;
+  break-after: avoid-page;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.invoice-document .admin-html-invoice__header {
+  grid-template-columns: 1fr auto 1fr;
+  gap: 4mm;
+  padding: 0 0 2.4mm;
+}
+.invoice-document .admin-html-invoice__logo {
+  width: 25mm;
+}
+.invoice-document .admin-html-invoice__title {
+  font-size: 15pt;
+  line-height: 1;
+}
+.invoice-document .admin-html-invoice__company {
+  font-size: 7.5pt;
+}
+.invoice-document .admin-html-invoice__meta {
+  font-size: 8pt;
+  gap: 0.8mm;
+}
+.invoice-document .admin-html-invoice__meta-row {
+  grid-template-columns: 18mm 24mm;
+}
+.invoice-document .admin-html-invoice__section {
+  margin-top: 2.4mm;
+  border-radius: 2.5mm;
+}
+.invoice-document .admin-html-invoice__section-title {
+  padding: 1.2mm 2.5mm;
+  font-size: 9pt;
+}
+.invoice-document .admin-html-invoice__grid {
+  grid-template-columns: 1.2fr 1fr 1fr;
+}
+.invoice-document .admin-html-invoice__field {
+  min-height: 10.2mm;
+  padding: 1.45mm 2mm;
+}
+.invoice-document .admin-html-invoice__field--full {
+  grid-column: 1 / -1;
+}
+.invoice-document .admin-html-invoice__label {
+  font-size: 6.3pt;
+  margin-bottom: 0.35mm;
+}
+.invoice-document .admin-html-invoice__input,
+.invoice-document .admin-html-invoice__locked,
+.invoice-document .admin-html-invoice__calculated {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 7.6pt;
+  line-height: 1.2;
+  overflow: visible;
+}
+.invoice-document .admin-html-invoice__line-item {
+  margin-top: 2.4mm;
+  overflow: visible;
+}
+.invoice-document .admin-html-invoice__table {
+  min-width: 0;
+}
+.invoice-document .admin-html-invoice__column-row {
+  width: 5%;
+}
+.invoice-document .admin-html-invoice__column-code {
+  width: 9%;
+}
+.invoice-document .admin-html-invoice__column-description {
+  width: 31%;
+}
+.invoice-document .admin-html-invoice__column-unit {
+  width: 7%;
+}
+.invoice-document .admin-html-invoice__column-quantity {
+  width: 9%;
+}
+.invoice-document .admin-html-invoice__column-unit-price {
+  width: 12%;
+}
+.invoice-document .admin-html-invoice__column-total {
+  width: 10%;
+}
+.invoice-document .admin-html-invoice__column-discount {
+  width: 8%;
+}
+.invoice-document .admin-html-invoice__column-final {
+  width: 9%;
+}
+.invoice-document .admin-html-invoice__table th,
+.invoice-document .admin-html-invoice__table td {
+  padding: 0.85mm 0.75mm;
+  font-size: 7.1pt;
+  line-height: 1.1;
+}
+.invoice-document .admin-html-invoice__table th {
+  padding: 1.2mm 0.75mm;
+  font-size: 6.9pt;
+}
+.invoice-document .admin-html-invoice__table .admin-html-invoice__input {
+  min-height: 0;
+}
+.invoice-document .admin-html-invoice__totals {
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 2.5mm;
+  margin-top: 2.4mm;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.invoice-document .admin-html-invoice__bank {
+  padding: 1.9mm;
+  background: #f4fafd;
+}
+.invoice-document .admin-html-invoice__bank .admin-html-invoice__section-title {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 8.4pt;
+}
+.invoice-document .admin-html-invoice__bank .admin-html-invoice__grid {
+  display: block;
+}
+.invoice-document .admin-html-invoice__bank .admin-html-invoice__field {
+  display: flex;
+  min-height: 0;
+  gap: 2mm;
+  padding: 0.45mm 0;
+  border: 0;
+}
+.invoice-document .admin-html-invoice__bank .admin-html-invoice__label {
+  min-width: 18mm;
+  margin: 0;
+  font-size: 7.15pt;
+}
+.invoice-document .admin-html-invoice__bank .admin-html-invoice__input {
+  width: auto;
+}
+.invoice-document .admin-html-invoice__totals-list {
+  display: block;
+  border: 1px solid #b9cbd5;
+  border-radius: 2.5mm;
+  overflow: hidden;
+}
+.invoice-document .admin-html-invoice__total-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  min-height: 6.7mm;
+  padding: 0;
+  align-items: center;
+}
+.invoice-document .admin-html-invoice__total-row:last-child {
+  padding: 0;
+}
+.invoice-document .admin-html-invoice__total-row dt,
+.invoice-document .admin-html-invoice__total-row dd {
+  margin: 0;
+  padding: 1.05mm 1.8mm;
+  font-size: 7.4pt;
+}
+.invoice-document .admin-html-invoice__money-field {
+  min-width: 0;
+}
+.invoice-document .admin-html-invoice__money-field .admin-html-invoice__label {
+  display: none;
+}
+.invoice-document .admin-html-invoice__currency {
+  margin: 2.2mm 0 0;
+  font-size: 6.2pt;
+}
+.invoice-document .admin-html-invoice__signatures {
+  gap: 10mm;
+  margin-top: 3.2mm;
+}
+.invoice-document .admin-html-invoice__signature {
+  min-height: 19mm;
+  padding-top: 1.3mm;
+  font-size: 7.4pt;
+}
+.invoice-document .admin-html-invoice__stamp {
+  width: 23mm;
+  top: 3.8mm;
+}
+.invoice-document .admin-html-invoice__actions,
+.invoice-document .admin-html-invoice__notice,
+.invoice-document .admin-html-invoice__override {
+  display: none;
+}

@@ -13,29 +13,42 @@ export const useWalletHistory = (accessToken?: string | null) => {
   const [error, setError] = useState<string | null>(null);
   const initialRef = useRef<boolean>(false);
   const isFetchingRef = useRef<boolean>(false);
+  const queuedPageRef = useRef<number | null>(null);
 
   const fetchPage = useCallback(
     async (pageToFetch: number) => {
-      if (isFetchingRef.current) return;
       if (!accessToken) return;
+      if (isFetchingRef.current) {
+        queuedPageRef.current = pageToFetch;
+        return;
+      }
       isFetchingRef.current = true;
       setLoading(true);
       setError(null);
       apiService.setAccessToken(accessToken);
       try {
-        const resp = await apiService.getPaymentHistory({
-          page: pageToFetch,
-          page_size: 20,
-        });
-        if (resp.success && resp.data) {
-          const data = resp.data as TransactionHistoryResponse;
-          setItems(data.items);
-          setHasNext(data.pagination.has_next);
-        } else {
-          setError(resp.message || 'Failed to load history');
+        let requestedPage: number | null = pageToFetch;
+        while (requestedPage !== null) {
+          try {
+            const resp = await apiService.getPaymentHistory({
+              page: requestedPage,
+              page_size: 20,
+            });
+            if (resp.success && resp.data) {
+              const data = resp.data as TransactionHistoryResponse;
+              setItems(data.items);
+              setHasNext(data.pagination.has_next);
+            } else {
+              setError(resp.message || 'Failed to load history');
+            }
+          } catch (e) {
+            setError(e instanceof Error ? e.message : 'Network error');
+          }
+
+          requestedPage = queuedPageRef.current;
+          queuedPageRef.current = null;
+          if (requestedPage !== null) setError(null);
         }
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Network error');
       } finally {
         setLoading(false);
         isFetchingRef.current = false;
@@ -64,6 +77,8 @@ export const useWalletHistory = (accessToken?: string | null) => {
     fetchPage(prev);
   };
 
+  const refresh = useCallback(() => fetchPage(page), [fetchPage, page]);
+
   return {
     items,
     page,
@@ -71,6 +86,7 @@ export const useWalletHistory = (accessToken?: string | null) => {
     loading,
     error,
     fetchPage,
+    refresh,
     goNext,
     goPrev,
   };

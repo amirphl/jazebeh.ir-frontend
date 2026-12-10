@@ -77,5 +77,18 @@ export const useAdminTransactions = (
         ),
       }));
     },
+    setTransactionInvoiceId: (
+      transactionUuid: string,
+      invoiceId: number | null
+    ) => {
+      setData(prev => ({
+        ...prev,
+        items: prev.items.map(item =>
+          item.uuid === transactionUuid
+            ? { ...item, transaction_invoice_id: invoiceId }
+            : item
+        ),
+      }));
+    },
   };
 };

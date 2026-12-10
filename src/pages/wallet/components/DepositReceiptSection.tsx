@@ -17,7 +17,8 @@ import {
   UpdateDepositReceiptFileRequest,
 } from '../../../types/payments';
 import ConfirmationModal from '../../../components/ConfirmationModal';
-import { openProformaPreview } from '../utils/proforma';
+import { ProformaData } from '../utils/proforma';
+import ProformaPreview from './ProformaPreview';
 
 interface DepositReceiptSectionProps {
   accessToken: string | null | undefined;
@@ -54,13 +55,20 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
   const [filePayload, setFilePayload] = useState<FilePayload | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [note, setNote] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [proformaAmountLoading, setProformaAmountLoading] = useState(false);
+  const [proformaPreview, setProformaPreview] = useState<ProformaData | null>(
+    null
+  );
   const [lastProformaAmount, setLastProformaAmount] = useState<number | null>(
     null
   );
-  const lastProformaPayloadRef = useRef<any>(null);
+  const lastProformaPayloadRef = useRef<{
+    data: ProformaData;
+    lang: string;
+  } | null>(null);
   const [downloadLoadingId, setDownloadLoadingId] = useState<string | null>(
     null
   );
@@ -132,6 +140,7 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
     try {
       const resp = await apiService.submitDepositReceipt({
         amount: taxedAmount,
+        note,
         lang: langCode,
         file_name: filePayload.file_name,
         content_type: filePayload.content_type,
@@ -144,6 +153,7 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
       }
       showSuccess(copy.depositSubmit);
       setFilePayload(null);
+      setNote('');
       refresh(langCode);
     } catch (e) {
       showError(e instanceof Error ? e.message : 'Network error');
@@ -180,8 +190,11 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
       return;
     }
 
-    if (lastProformaAmount === taxedAmount && lastProformaPayloadRef.current) {
-      openProformaPreview(lastProformaPayloadRef.current, language);
+    if (
+      lastProformaAmount === taxedAmount &&
+      lastProformaPayloadRef.current?.lang === langCode
+    ) {
+      setProformaPreview(lastProformaPayloadRef.current.data);
       return;
     }
 
@@ -197,9 +210,9 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
         return;
       }
       const payload = (resp.data as ProformaPreviewResponse).data || resp.data;
-      lastProformaPayloadRef.current = payload;
+      lastProformaPayloadRef.current = { data: payload, lang: langCode };
       setLastProformaAmount(taxedAmount);
-      openProformaPreview(payload, language);
+      setProformaPreview(payload);
     } catch (e) {
       showError(e instanceof Error ? e.message : 'Network error');
     } finally {
@@ -283,11 +296,7 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
         <Button
           variant='outline'
           onClick={handleProformaByAmount}
-          disabled={
-            proformaAmountLoading ||
-            !amountValid ||
-            (taxedAmount !== null && lastProformaAmount === taxedAmount)
-          }
+          disabled={proformaAmountLoading || !amountValid}
         >
           {proformaAmountLoading ? 'Loading…' : copy.depositProforma}
         </Button>
@@ -390,6 +399,14 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
         </div>
       </div>
 
+      {proformaPreview && (
+        <ProformaPreview
+          data={proformaPreview}
+          language={language}
+          onClose={() => setProformaPreview(null)}
+        />
+      )}
+
       <ConfirmationModal
         isOpen={confirmOpen}
         onConfirm={confirmSubmit}
@@ -400,6 +417,27 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
         loading={submitting}
       >
         <p className='text-sm text-gray-700'>{copy.depositConfirmBody}</p>
+        <div className='mt-4' dir={langCode === 'FA' ? 'rtl' : 'ltr'}>
+          <label
+            htmlFor='deposit-receipt-note'
+            className='block text-sm font-medium text-gray-700'
+          >
+            {copy.depositNote}
+          </label>
+          <textarea
+            id='deposit-receipt-note'
+            value={note}
+            onChange={e =>
+              setNote(Array.from(e.target.value).slice(0, 2000).join(''))
+            }
+            rows={3}
+            disabled={submitting}
+            className='mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:opacity-60'
+          />
+          <p className='mt-1 text-xs text-gray-500'>
+            {Array.from(note).length} / 2000
+          </p>
+        </div>
       </ConfirmationModal>
     </div>
   );

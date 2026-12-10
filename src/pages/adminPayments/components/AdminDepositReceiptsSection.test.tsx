@@ -3,6 +3,16 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
 import AdminDepositReceiptsSection from './AdminDepositReceiptsSection';
 
+jest.mock(
+  '../../../components/admin/SatrapDialog',
+  () => (props: any) =>
+    props.open ? (
+      <div role='dialog' aria-label={props.title}>
+        <button onClick={props.onClose}>{props.closeLabel}</button>
+        {props.children}
+      </div>
+    ) : null
+);
 jest.mock('../../../hooks/useLanguage', () => ({
   useLanguage: () => ({ language: 'en' }),
 }));
@@ -22,6 +32,7 @@ jest.mock('../hooks/useAdminDepositReceipts', () => ({
       status: 'pending',
       created_at: '2026-01-01T00:00:00Z',
       status_reason: `reason ${uuid}`,
+      note: uuid === 'one' ? `Customer note\n${'a'.repeat(100)}` : '',
     })),
     loading: false,
     error: null,
@@ -31,6 +42,28 @@ jest.mock('../hooks/useAdminDepositReceipts', () => ({
 }));
 
 describe('receipt mobile records', () => {
+  it('shows the customer note in the desktop table and expanded mobile record', () => {
+    render(<AdminDepositReceiptsSection />);
+    const table = screen.getByRole('table');
+    expect(within(table).getByText('Attached note')).toBeTruthy();
+    const preview = `Customer note ${'a'.repeat(66)}…`;
+    const desktopNote = within(table).getByRole('button', { name: preview });
+    fireEvent.click(desktopNote);
+    let dialog = screen.getByRole('dialog', { name: 'Attached note' });
+    expect(within(dialog).getByText(/Customer note/).textContent).toBe(
+      `Customer note\n${'a'.repeat(100)}`
+    );
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    const rows = within(table).getAllByRole('row');
+    expect(within(rows[2]).getAllByRole('cell')[5].textContent).toBe('-');
+    const first = screen.getAllByRole('article')[0];
+    fireEvent.click(within(first).getByRole('button', { name: 'Show more' }));
+    fireEvent.click(within(first).getByRole('button', { name: preview }));
+    dialog = screen.getByRole('dialog', { name: 'Attached note' });
+    expect(within(dialog).getByText(/Customer note/).textContent).toBe(
+      `Customer note\n${'a'.repeat(100)}`
+    );
+  });
   it('allows independent expansion and resets it only when applying changed filters', () => {
     render(<AdminDepositReceiptsSection />);
     const records = screen.getAllByRole('article');

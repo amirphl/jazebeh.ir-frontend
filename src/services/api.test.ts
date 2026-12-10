@@ -361,6 +361,133 @@ describe('campaign creation API safety', () => {
   });
 });
 
+describe('customer transaction invoice API', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    Object.defineProperty(AbortSignal, 'timeout', {
+      configurable: true,
+      value: jestGlobals.fn(() => new AbortController().signal),
+    });
+    apiService.setAccessToken('access-token');
+    jestGlobals.restoreAllMocks();
+  });
+
+  it('downloads a PDF by encoded transaction UUID without caching', async () => {
+    const fetchMock = jestGlobals.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response('%PDF-1.7 invoice bytes', {
+        status: 200,
+        headers: {
+          'content-type': 'application/pdf',
+          'content-disposition': 'attachment; filename="receipt.pdf"',
+        },
+      })
+    );
+    const controller = new AbortController();
+
+    const response = await apiService.getTransactionInvoice('txn/one?x=1', {
+      signal: controller.signal,
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining(
+        '/payments/transaction-invoices/txn%2Fone%3Fx%3D1'
+      ),
+      expect.objectContaining({
+        method: 'GET',
+        cache: 'no-store',
+        headers: expect.objectContaining({
+          Authorization: 'Bearer access-token',
+        }),
+        signal: expect.any(AbortSignal),
+      })
+    );
+    expect(String(fetchMock.mock.calls[0]?.[0])).not.toContain(
+      '/transaction-invoices/8'
+    );
+    expect(response).toMatchObject({ success: true, filename: 'receipt.pdf' });
+    expect(response.blob).toBeInstanceOf(Blob);
+  });
+
+  it('uses a safe UUID filename when the attachment name is unsafe or absent', async () => {
+    jestGlobals.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response('%PDF-1.7 invoice bytes', {
+        status: 200,
+        headers: { 'content-type': 'application/pdf' },
+      })
+    );
+
+    await expect(
+      apiService.getTransactionInvoice('txn/one?x=1')
+    ).resolves.toMatchObject({
+      success: true,
+      filename: 'invoice-txn_one_x_1.pdf',
+    });
+  });
+
+  it('rejects successful responses that are not PDF content', async () => {
+    jestGlobals.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
+    );
+
+    await expect(
+      apiService.getTransactionInvoice('transaction-uuid')
+    ).resolves.toMatchObject({
+      success: false,
+      message: 'INVALID_RESPONSE',
+    });
+  });
+
+  it.each([
+    [403, 'INVOICE_ACCESS_DENIED'],
+    [404, 'TRANSACTION_INVOICE_NOT_FOUND'],
+  ])(
+    'preserves the normalized backend error code for an HTTP %s invoice failure',
+    async (status, code) => {
+      jestGlobals.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            message: 'Invoice request failed',
+            error: { code, details: { reason: 'backend' } },
+          }),
+          { status, headers: { 'content-type': 'application/json' } }
+        )
+      );
+
+      await expect(
+        apiService.getTransactionInvoice('transaction-uuid')
+      ).resolves.toMatchObject({
+        success: false,
+        message: code,
+      });
+    }
+  );
+
+  it('reports 401 and invokes the existing unauthorized handler', async () => {
+    const unauthorizedHandler = jestGlobals.fn();
+    apiService.setUnauthorizedHandler(unauthorizedHandler);
+    jestGlobals.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          message: 'Session expired',
+          error: { code: 'TOKEN_EXPIRED' },
+        }),
+        { status: 401, headers: { 'content-type': 'application/json' } }
+      )
+    );
+
+    await expect(
+      apiService.getTransactionInvoice('transaction-uuid')
+    ).resolves.toMatchObject({
+      success: false,
+      message: 'UNAUTHORIZED',
+    });
+    expect(unauthorizedHandler).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('campaign audience click-report export API', () => {
   beforeEach(() => {
     window.localStorage.clear();

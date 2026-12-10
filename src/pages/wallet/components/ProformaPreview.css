@@ -1,0 +1,260 @@
+@font-face {
+  font-family: WalletInvoice;
+  src: url('../../../../public/assets/invoice-font.otf') format('opentype');
+  font-display: swap;
+}
+.wallet-proforma * {
+  box-sizing: border-box;
+}
+.wallet-proforma {
+  background: #eaf1f5;
+  color: #17313f;
+  font-family: WalletInvoice, Tahoma, sans-serif;
+}
+.wallet-proforma .toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: center;
+  padding: 8px;
+  background: #fff;
+  border-bottom: 1px solid #dbe6ec;
+}
+.wallet-proforma button {
+  font: inherit;
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 14px;
+  background: #0a76b7;
+  color: white;
+  cursor: pointer;
+}
+.wallet-proforma .sheet {
+  width: 297mm;
+  min-height: 210mm;
+  margin: 12px auto;
+  background: white;
+  padding: 7mm 8mm 5mm;
+  box-shadow: 0 8px 28px #27404f22;
+  border-top: 3mm solid #0a76b7;
+}
+.wallet-proforma .header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4mm;
+  padding-bottom: 2mm;
+  border-bottom: 1.6px solid #0a76b7;
+}
+.wallet-proforma .title {
+  text-align: center;
+}
+.wallet-proforma .title h1 {
+  margin: 0;
+  font-size: 15pt;
+  font-weight: 400;
+}
+.wallet-proforma .title .sub {
+  font-size: 7.5pt;
+  color: #657985;
+}
+.wallet-proforma .invoice-meta {
+  justify-self: end;
+  font-size: 8pt;
+}
+.wallet-proforma .invoice-meta div {
+  margin: 1mm 0;
+}
+.wallet-proforma .invoice-meta span {
+  display: inline-block;
+  min-width: 24mm;
+  border-bottom: 1px solid #678796;
+  margin-inline-start: 2mm;
+}
+.wallet-proforma .section {
+  margin-top: 2.4mm;
+  border: 1px solid #b9cbd5;
+  border-radius: 2.5mm;
+  overflow: hidden;
+}
+.wallet-proforma .section-head {
+  padding: 1.2mm 2.5mm;
+  background: #eaf7fc;
+  color: #0d5d82;
+  border-bottom: 1px solid #b9cbd5;
+  font-size: 9pt;
+}
+.wallet-proforma .info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.wallet-proforma .info-cell {
+  min-height: 10mm;
+  padding: 1.4mm 2mm;
+  border-inline-end: 1px solid #dce6eb;
+  border-bottom: 1px solid #dce6eb;
+}
+.wallet-proforma .info-cell.full {
+  grid-column: 1/-1;
+}
+.wallet-proforma .label {
+  font-size: 6.3pt;
+  color: #657985;
+}
+.wallet-proforma .value {
+  font-size: 7.6pt;
+  overflow-wrap: anywhere;
+}
+.wallet-proforma .table-wrap {
+  margin-top: 2.4mm;
+  border: 1px solid #b9cbd5;
+  border-radius: 2.5mm;
+  overflow: hidden;
+}
+.wallet-proforma table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.wallet-proforma th {
+  background: #145f82;
+  color: white;
+  font-weight: 400;
+  font-size: 6.9pt;
+  padding: 1.2mm 0.75mm;
+}
+.wallet-proforma td {
+  border: 1px solid #d4e0e6;
+  padding: 0.85mm 0.75mm;
+  text-align: center;
+  font-size: 7.1pt;
+  overflow-wrap: anywhere;
+}
+.wallet-proforma .total-area {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 2.5mm;
+  margin-top: 2.4mm;
+}
+.wallet-proforma .bank-card,
+.wallet-proforma .totals {
+  border: 1px solid #b9cbd5;
+  border-radius: 2.5mm;
+  overflow: hidden;
+}
+.wallet-proforma .bank-card {
+  padding: 1.9mm;
+  background: #f4fafd;
+}
+.wallet-proforma .bank-title {
+  font-size: 8.4pt;
+  color: #0d688f;
+}
+.wallet-proforma .bank-line {
+  display: flex;
+  gap: 2mm;
+  margin: 0.45mm 0;
+  font-size: 7.15pt;
+}
+.wallet-proforma .bank-line span {
+  color: #657985;
+  min-width: 25mm;
+}
+.wallet-proforma .totals .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid #dbe5ea;
+}
+.wallet-proforma .totals .row:last-child {
+  background: #eaf7fc;
+  border: 0;
+}
+.wallet-proforma .totals .row div {
+  padding: 1.4mm;
+  font-size: 7.4pt;
+}
+.wallet-proforma .note {
+  margin-top: 2.3mm;
+  padding: 1.35mm 2.2mm;
+  border: 1px dashed #b8cad4;
+  border-radius: 2mm;
+  font-size: 7pt;
+}
+.wallet-proforma .signatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10mm;
+  margin-top: 3mm;
+  text-align: center;
+}
+.wallet-proforma .sign {
+  min-height: 19mm;
+  position: relative;
+  border-top: 1px solid #ccd8de;
+  font-size: 7.4pt;
+}
+.wallet-proforma .footer {
+  margin-top: 2mm;
+  padding-top: 1mm;
+  border-top: 1px solid #d8e3e8;
+  display: flex;
+  justify-content: space-between;
+  color: #657985;
+  font-size: 6.2pt;
+}
+.wallet-proforma .money {
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+.wallet-proforma {
+  overflow-x: auto;
+}
+
+.wallet-proforma .col-5-0 {
+  width: 5%;
+}
+.wallet-proforma .col-9-1 {
+  width: 9%;
+}
+.wallet-proforma .col-31-2 {
+  width: 31%;
+}
+.wallet-proforma .col-7-3 {
+  width: 7%;
+}
+.wallet-proforma .col-9-4 {
+  width: 9%;
+}
+.wallet-proforma .col-12-5 {
+  width: 12%;
+}
+.wallet-proforma .col-10-6 {
+  width: 10%;
+}
+.wallet-proforma .col-8-7 {
+  width: 8%;
+}
+.wallet-proforma .col-9-8 {
+  width: 9%;
+}
+
+/* Match the supplied landscape invoice template when saving to PDF. */
+.wallet-proforma .sheet { position: relative; padding: 6mm 8mm 5mm; border-top: 0; }
+.wallet-proforma .sheet::before { content: ''; position: absolute; inset: 0 0 auto; height: 3mm; background: linear-gradient(90deg, #0a76b7, #52c0d8); }
+.wallet-proforma .header { margin-top: 1mm; padding-bottom: 2.4mm; grid-template-columns: minmax(0, 1fr) auto; }
+.wallet-proforma .title h1 { line-height: 1; }
+.wallet-proforma .title .sub { margin-top: .6mm; }
+.wallet-proforma .info-grid { grid-template-columns: 1.2fr 1fr 1fr; }
+.wallet-proforma .info-cell { min-height: 10.2mm; padding: 1.45mm 2mm; }
+.wallet-proforma .label { margin-bottom: .35mm; }
+.wallet-proforma .value { line-height: 1.2; }
+.wallet-proforma th { border-inline-end: 1px solid #ffffff2e; line-height: 1.1; }
+.wallet-proforma td { height: 6.8mm; line-height: 1.1; }
+.wallet-proforma .bank-card { background: linear-gradient(135deg, #f8fcfe, #eef8fc); }
+.wallet-proforma .bank-line span { min-width: 18mm; }
+.wallet-proforma .totals .row { min-height: 6.7mm; align-items: center; }
+.wallet-proforma .totals .row div { padding: 1.05mm 1.8mm; }
+.wallet-proforma .sign { min-height: 15mm; padding-top: 1.3mm; }
+@media print {
+  .wallet-proforma .sheet { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

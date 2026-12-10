@@ -12,6 +12,7 @@ export interface TransactionHistoryItem {
   datetime: string; // ISO string from backend
   external_ref?: string | null;
   customer_invoice_uuid?: string | null;
+  transaction_invoice_id?: number | null;
   balance_before: Record<string, number>;
   balance_after: Record<string, number>;
   metadata?: Record<string, any>;
@@ -43,6 +44,7 @@ export interface GetTransactionHistoryParams {
 // Deposit receipt upload
 export interface SubmitDepositReceiptRequest {
   amount: number;
+  note?: string;
   lang?: 'FA' | 'EN';
   file_name: string;
   content_type: string;
@@ -65,6 +67,7 @@ export interface DepositReceiptItem {
   currency: string;
   status: string;
   status_reason?: string;
+  note?: string | null;
   rejection_note?: string | null;
   lang: string;
   file_name: string;
@@ -109,6 +112,7 @@ export interface AdminListDepositReceiptsParams {
 
 export interface AdminTransactionItem {
   uuid: string;
+  transaction_invoice_id?: number | null;
   customer_id: number;
   customer_full_name: string;
   customer: AdminTransactionCustomerInfo;
@@ -168,6 +172,92 @@ export interface AdminListTransactionsParams {
 export interface AdminAddInvoiceToTransactionRequest {
   transaction_uuid: string;
   customer_invoice_uuid: string;
+}
+
+export interface AdminTransactionInvoiceItemRequest {
+  service_code: string;
+  description: string;
+  unit: string;
+  quantity: string | null;
+  unit_price: number | null;
+  discount_amount: number | null;
+}
+
+export interface AdminCreateTransactionInvoiceRequest {
+  transaction_uuid: string;
+  invoice_date: string;
+  seller_name: string;
+  seller_national_id: string;
+  seller_registration_number: string;
+  seller_postal_code: string;
+  seller_website: string;
+  seller_address: string;
+  buyer_name: string;
+  buyer_national_id: string;
+  buyer_phone: string;
+  buyer_postal_code: string;
+  buyer_address: string;
+  bank_name: string;
+  iban: string;
+  account_number: string;
+  account_holder: string;
+  service_subtotal: number | null;
+  tax: number | null;
+  charges: number | null;
+  payable_total: number | null;
+  items: AdminTransactionInvoiceItemRequest[];
+}
+
+export interface AdminTransactionInvoiceItem {
+  id: number;
+  position: number;
+  service_code?: string | null;
+  description?: string | null;
+  unit?: string | null;
+  quantity?: string | null;
+  unit_price?: number | null;
+  discount_amount?: number | null;
+  line_total?: number | null;
+}
+
+export interface AdminTransactionInvoice {
+  id: number;
+  invoice_number: number;
+  transaction_uuid: string;
+  invoice_date?: string | null;
+  seller_name?: string | null;
+  seller_national_id?: string | null;
+  seller_registration_number?: string | null;
+  seller_postal_code?: string | null;
+  seller_website?: string | null;
+  seller_address?: string | null;
+  buyer_name?: string | null;
+  buyer_national_id?: string | null;
+  buyer_phone?: string | null;
+  buyer_postal_code?: string | null;
+  buyer_address?: string | null;
+  bank_name?: string | null;
+  iban?: string | null;
+  account_number?: string | null;
+  account_holder?: string | null;
+  service_subtotal?: number | null;
+  tax?: number | null;
+  charges?: number | null;
+  payable_total?: number | null;
+  created_at: string;
+  updated_at: string;
+  items: AdminTransactionInvoiceItem[];
+}
+
+export type TransactionInvoice = AdminTransactionInvoice;
+
+export type AdminDeleteTransactionInvoiceResponse = null;
+
+export interface AdminDetachTransactionInvoiceResponse {
+  transaction_uuid: string;
+  detached: boolean;
+  invoice_type: 'none';
+  customer_invoice_uuid: null;
 }
 
 export interface NotifyInvoiceIssueRequest {

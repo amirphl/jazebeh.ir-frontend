@@ -1,0 +1,49 @@
+.invoice-document {
+  margin: 0;
+  background: #eaf1f5;
+}
+.invoice-document__toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 8px;
+  text-align: center;
+  background: #fff;
+  border-bottom: 1px solid #dbe6ec;
+}
+.invoice-document__toolbar button {
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 14px;
+  background: #0a76b7;
+  color: #fff;
+  cursor: pointer;
+  font:
+    10pt Tahoma,
+    sans-serif;
+}
+.invoice-document .admin-html-invoice__sheet,
+.invoice-document .wallet-proforma .sheet {
+  margin: 12px auto;
+  box-shadow: 0 8px 28px #27404f22;
+}
+.invoice-document .wallet-proforma {
+  overflow: visible;
+}
+@page invoice-document-page {
+  margin: 0;
+}
+@media print {
+  .invoice-document {
+    page: invoice-document-page;
+    background: white;
+  }
+  .invoice-document__toolbar {
+    display: none;
+  }
+  .invoice-document .admin-html-invoice__sheet,
+  .invoice-document .wallet-proforma .sheet {
+    margin: 0;
+    box-shadow: none;
+  }
+}

@@ -23,6 +23,7 @@ jest.mock('./wallet/hooks/useWalletHistory', () => ({
     error: null,
     goNext: () => undefined,
     goPrev: () => undefined,
+    refresh: () => undefined,
   }),
 }));
 jest.mock('./wallet/components/WalletHeader', () => () => null);
@@ -36,6 +37,11 @@ jest.mock(
 );
 
 describe('wallet charge submission', () => {
+  it('does not mount a structured invoice preview dialog', () => {
+    render(<WalletPage />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('accepts 10,000 Toman for gateway payment', async () => {
     const charge = jest
       .spyOn(apiService, 'startWalletCharge')
