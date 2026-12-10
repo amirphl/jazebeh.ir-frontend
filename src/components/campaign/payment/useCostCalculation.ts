@@ -182,7 +182,7 @@ export const useCostCalculation = (
     if (
       audienceTargetingMethod === 'smart_targeting' &&
       !isSmartTargetingTest &&
-      !isSmartTargetingExecution &&
+      isSmartTargetingExecution &&
       hasCurrentExactCapacity &&
       (!Number.isSafeInteger(campaignData.budget.estimatedMessages) ||
         (campaignData.budget.estimatedMessages ?? 0) >
