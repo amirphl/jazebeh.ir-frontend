@@ -499,7 +499,6 @@ describe('CampaignProvider draft hydration', () => {
         },
         budget: { totalBudget: Number.NaN },
         payment: {
-          termsAccepted: 'yes',
           finalCost: 1000,
           total: 1000,
           hasEnoughBalance: true,
@@ -543,9 +542,7 @@ describe('CampaignProvider draft hydration', () => {
         mediaUuid: null,
       },
       budget: { totalBudget: 0 },
-      payment: {
-        termsAccepted: false,
-      },
+      payment: {},
     });
     expect(state.campaignData.payment.finalCost).toBeUndefined();
     expect(state.campaignData.payment.total).toBeUndefined();

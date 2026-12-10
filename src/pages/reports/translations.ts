@@ -150,6 +150,7 @@ export interface ReportsTranslations {
     button: string;
     retryDraft: string;
     draftSaveFailed: string;
+    lookupFailed: string;
     confirm: string;
     success: string;
     error: string;
@@ -439,6 +440,8 @@ export const reportsTranslations: Record<'en' | 'fa', ReportsTranslations> = {
       retryDraft: 'Retry opening cloned campaign',
       draftSaveFailed:
         'The campaign was cloned, but its draft could not be saved. Retry opening it without cloning again.',
+      lookupFailed:
+        'The campaign was cloned, but its details could not be loaded. Retry opening the existing clone.',
       confirm: 'Cloning will replace your current in-progress draft. Continue?',
       success: 'Campaign cloned. Loading draft...',
       error: 'Failed to clone campaign.',
@@ -725,6 +728,8 @@ export const reportsTranslations: Record<'en' | 'fa', ReportsTranslations> = {
       retryDraft: 'تلاش مجدد برای باز کردن ارسال کپی‌شده',
       draftSaveFailed:
         'ارسال کپی شد، اما ذخیره پیش‌نویس ناموفق بود. بدون کپی مجدد، باز کردن را دوباره امتحان کنید.',
+      lookupFailed:
+        'ارسال کپی شد، اما دریافت جزئیات ناموفق بود. برای باز کردن همان نسخه دوباره تلاش کنید.',
       confirm: 'با کپی، پیش‌نویس فعلی شما جایگزین می‌شود. ادامه می‌دهید؟',
       success: 'ارسال کپی شد. در حال بارگذاری پیش‌نویس...',
       error: 'کپی ارسال ناموفق بود.',

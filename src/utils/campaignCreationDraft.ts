@@ -156,8 +156,6 @@ export const createCampaignCreationDraft = (overrides?: {
       ...(budgetOverrides ?? {}),
     },
     payment: {
-      paymentMethod: '',
-      termsAccepted: false,
       ...(paymentOverrides ?? {}),
     },
   };
@@ -313,8 +311,6 @@ export const normalizeCampaignResponseToDraft = (
       estimatedMessages: isSmartTargetingTest ? undefined : responseCapacity,
     },
     payment: {
-      paymentMethod: '',
-      termsAccepted: false,
       hasEnoughBalance: undefined,
       finalCost: undefined,
       total: undefined,

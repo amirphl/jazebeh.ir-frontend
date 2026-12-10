@@ -700,3 +700,37 @@ describe('campaign audience click-report export API', () => {
     });
   });
 });
+
+describe('campaign detail API', () => {
+  beforeEach(() => {
+    apiService.setAccessToken('access-token');
+    jestGlobals.restoreAllMocks();
+  });
+
+  it('finds a campaign using the supported paginated list API', async () => {
+    const list = jestGlobals
+      .spyOn(apiService, 'listCampaigns')
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'ok',
+        data: {
+          items: [],
+          pagination: { page: 1, limit: 100, total_items: 101, total_pages: 2 },
+          message: 'ok',
+        },
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'ok',
+        data: {
+          items: [{ uuid: 'campaign', title: 'Fresh campaign' } as any],
+          pagination: { page: 2, limit: 100, total_items: 101, total_pages: 2 },
+          message: 'ok',
+        },
+      });
+
+    const response = await apiService.getCampaign(' campaign ');
+    expect(list).toHaveBeenCalledWith({ page: 2, limit: 100 }, undefined);
+    expect(response.data?.title).toBe('Fresh campaign');
+  });
+});

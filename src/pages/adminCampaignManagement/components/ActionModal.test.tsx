@@ -69,4 +69,32 @@ describe('ActionModal', () => {
       expect(onSubmit).toHaveBeenCalledTimes(1);
     }
   );
+
+  it('closes when its backdrop is clicked but not when its content is clicked', () => {
+    const onClose = jest.fn();
+    render(
+      <ActionModal
+        actionType='approve'
+        actionCampaign={campaign}
+        actionComment=''
+        actionError={null}
+        actionSubmitting={false}
+        copy={copy}
+        resolveStatusLabel={() => copy.filters.statuses.waitingForApproval}
+        formatDateTime={value => value || ''}
+        onClose={onClose}
+        onCommentChange={jest.fn()}
+        onSubmit={jest.fn()}
+      />
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const overlay = screen.getByTestId('campaign-action-modal-overlay');
+
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(overlay!);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

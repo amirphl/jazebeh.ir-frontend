@@ -59,7 +59,14 @@ const ActionModal: React.FC<ActionModalProps> = ({
         : 'bg-amber-600 hover:bg-amber-700';
 
   return (
-    <div className='fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4'>
+    <div
+      className='fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4'
+      data-testid='campaign-action-modal-overlay'
+      onClick={event => {
+        if (event.target === event.currentTarget && !actionSubmitting)
+          onClose();
+      }}
+    >
       <div
         className='flex h-screen max-h-screen w-full flex-col overflow-hidden rounded-none bg-white shadow-lg supports-[height:100dvh]:h-[100dvh] supports-[height:100dvh]:max-h-[100dvh] sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-4xl sm:rounded'
         role='dialog'
@@ -77,6 +84,7 @@ const ActionModal: React.FC<ActionModalProps> = ({
             type='button'
             className='text-gray-500'
             onClick={onClose}
+            disabled={actionSubmitting}
             aria-label={copy.modal.closeLabel}
           >
             ✕

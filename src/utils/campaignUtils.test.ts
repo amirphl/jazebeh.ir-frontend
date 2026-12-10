@@ -48,8 +48,6 @@ const campaignData = (overrides: Partial<CampaignData> = {}): CampaignData => ({
     estimatedMessages: 1000,
   },
   payment: {
-    paymentMethod: '',
-    termsAccepted: false,
     finalCost: 50000,
     total: 50000,
     hasEnoughBalance: true,

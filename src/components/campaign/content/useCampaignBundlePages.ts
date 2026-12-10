@@ -32,9 +32,16 @@ export function useCampaignBundlePages(
   const nextPage = useRef(1);
   const active = useRef<AbortController | null>(null);
   const title = useRef('');
+  const debouncePending = useRef(false);
 
   const load = useCallback(async () => {
-    if (!token || active.current || !nextPage.current) return;
+    if (
+      !token ||
+      debouncePending.current ||
+      active.current ||
+      !nextPage.current
+    )
+      return;
     const controller = new AbortController();
     active.current = controller;
     const page = nextPage.current;
@@ -79,10 +86,12 @@ export function useCampaignBundlePages(
     setHasMore(true);
     setFailed(false);
     setLoading(Boolean(token));
+    debouncePending.current = true;
     const timeout = window.setTimeout(() => {
       title.current = searchTerm.trim();
+      debouncePending.current = false;
       void load();
-    }, 100);
+    }, 400);
     return () => {
       window.clearTimeout(timeout);
       active.current?.abort();

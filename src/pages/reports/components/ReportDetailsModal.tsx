@@ -28,7 +28,6 @@ import {
   formatDisplayValue,
   formatNumberValue,
   formatPercentValue,
-  getBundleCategoryValue,
   getCampaignCostValue,
   getPhaseLabel,
   getPlatformChannelLabel,
@@ -276,6 +275,7 @@ const ReportDetailsModal: React.FC<ReportDetailsModalProps> = ({
   return (
     <ReportModalShell
       title={campaign.title?.trim() || FALLBACK_VALUE}
+      onClose={onClose}
       subtitle={campaign.uuid}
       badge={
         <span

@@ -55,10 +55,17 @@ const SatrapDialog: React.FC<SatrapDialogProps> = ({
       hidden={!open}
       onCancel={event => {
         event.preventDefault();
-        onClose();
+        if (!closeDisabled) onClose();
       }}
       onClick={event => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target !== event.currentTarget || closeDisabled) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        const isOutside =
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom;
+        if (isOutside) onClose();
       }}
       className={
         open
