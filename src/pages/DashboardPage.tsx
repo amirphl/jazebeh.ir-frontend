@@ -647,7 +647,12 @@ const DashboardPage: React.FC = () => {
 
       {/* Create Ticket Modal */}
       {showTicketModal && (
-        <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4'>
+        <div
+          className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4'
+          onClick={event => {
+            if (event.target === event.currentTarget) setShowTicketModal(false);
+          }}
+        >
           <div className='bg-white rounded-lg max-w-lg w-full p-6'>
             <div
               className={`flex justify-between items-center mb-4 ${isRTL ? 'flex-row-reverse' : ''}`}
@@ -777,7 +782,13 @@ const DashboardPage: React.FC = () => {
 
       {/* Profile Modal */}
       {showProfileModal && (
-        <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4'>
+        <div
+          className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4'
+          onClick={event => {
+            if (event.target === event.currentTarget)
+              setShowProfileModal(false);
+          }}
+        >
           <div className='bg-white rounded-lg max-w-lg w-full p-6'>
             <div
               className={`flex justify-between items-center mb-4 ${isRTL ? 'flex-row-reverse' : ''}`}
@@ -903,7 +914,13 @@ const DashboardPage: React.FC = () => {
       />
 
       {showPricingCalcModal && (
-        <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4'>
+        <div
+          className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4'
+          onClick={event => {
+            if (event.target === event.currentTarget)
+              setShowPricingCalcModal(false);
+          }}
+        >
           <div className='bg-white rounded-lg w-full max-w-6xl p-6 max-h-[90vh] overflow-auto'>
             <div
               className={`flex justify-between items-center mb-4 ${isRTL ? 'flex-row-reverse' : ''}`}
