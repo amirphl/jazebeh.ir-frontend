@@ -223,10 +223,7 @@ const createDefaultCampaignData = (): CampaignData => ({
     totalBudget: 0,
     estimatedMessages: undefined,
   },
-  payment: {
-    paymentMethod: '',
-    termsAccepted: false,
-  },
+  payment: {},
 });
 
 const normalizeStoredCampaignData = (value: unknown): CampaignData => {
@@ -260,12 +257,6 @@ const normalizeStoredCampaignData = (value: unknown): CampaignData => {
     typeof data.budget === 'object' &&
     !Array.isArray(data.budget)
       ? data.budget
-      : {};
-  const storedPayment: Partial<CampaignPayment> =
-    data.payment &&
-    typeof data.payment === 'object' &&
-    !Array.isArray(data.payment)
-      ? data.payment
       : {};
 
   return {
@@ -536,14 +527,6 @@ const normalizeStoredCampaignData = (value: unknown): CampaignData => {
       estimatedMessages: undefined,
     },
     payment: {
-      paymentMethod:
-        typeof storedPayment.paymentMethod === 'string'
-          ? storedPayment.paymentMethod
-          : defaults.payment.paymentMethod,
-      termsAccepted:
-        typeof storedPayment.termsAccepted === 'boolean'
-          ? storedPayment.termsAccepted
-          : defaults.payment.termsAccepted,
       hasEnoughBalance: undefined,
       finalCost: undefined,
       total: undefined,
@@ -567,10 +550,7 @@ const getStoredCampaignData = (data: CampaignData): CampaignData => ({
         : data.budget.totalBudget,
     estimatedMessages: undefined,
   },
-  payment: {
-    paymentMethod: data.payment.paymentMethod,
-    termsAccepted: data.payment.termsAccepted,
-  },
+  payment: {},
 });
 
 const normalizeStoredStep = (value: string | null): number => {

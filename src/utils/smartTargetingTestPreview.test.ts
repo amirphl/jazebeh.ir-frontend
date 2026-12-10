@@ -73,7 +73,7 @@ const campaign = (): CampaignData => {
       lineNumber: '3000',
     },
     budget: { totalBudget: 84000 },
-    payment: { paymentMethod: '', termsAccepted: false },
+    payment: {},
   };
   value.segment.smartTargetingTestPreviewInputKey =
     getSmartTargetingTestPreviewInputKey(value.uuid, value.segment);

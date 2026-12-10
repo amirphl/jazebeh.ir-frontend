@@ -92,8 +92,6 @@ export interface CampaignBudget {
 }
 
 export interface CampaignPayment {
-  paymentMethod: string;
-  termsAccepted: boolean;
   hasEnoughBalance?: boolean; // Track if user has sufficient wallet balance
   finalCost?: number; // Populated by API, not stored in localStorage
   total?: number; // Populated by API, not stored in localStorage

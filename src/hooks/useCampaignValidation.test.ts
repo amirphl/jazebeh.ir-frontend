@@ -51,8 +51,6 @@ const createValidCampaign = (): CampaignData => ({
     totalBudget: 100000,
   },
   payment: {
-    paymentMethod: '',
-    termsAccepted: false,
     finalCost: 100000,
     total: 100000,
     hasEnoughBalance: true,

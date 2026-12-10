@@ -106,7 +106,7 @@ async function setup() {
         shortLinkDomain: null,
       },
       budget: { totalBudget: 100000 },
-      payment: { paymentMethod: '', termsAccepted: false },
+      payment: {},
     } as CampaignData,
     updateLevel: jest.fn((_changes: Partial<CampaignSegment>) => undefined),
     updateContent: jest.fn(),
