@@ -45,7 +45,12 @@ const PlatformSettingsModal: React.FC<PlatformSettingsModalProps> = ({
             : item.status;
 
   return (
-    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'>
+    <div
+      className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'
+      onClick={event => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
       <div className='w-full max-w-lg rounded-lg bg-white shadow-xl'>
         <div className='flex items-center justify-between border-b border-gray-200 px-6 py-4'>
           <h3 className='text-lg font-semibold text-gray-900'>
