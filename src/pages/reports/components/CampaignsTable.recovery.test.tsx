@@ -36,6 +36,18 @@ beforeEach(() => {
     success: true,
     data: { id: 8, uuid: 'cloned' },
   } as any);
+  jest.mocked(apiService.getCampaign).mockImplementation(async uuid => ({
+    success: true,
+    message: 'Success',
+    data: {
+      id: uuid === 'cloned' ? 8 : 4,
+      uuid,
+      status: 'initiated',
+      created_at: '2026-01-01T00:00:00Z',
+      title: 'Fresh backend campaign',
+      audience_targeting_method: 'standard',
+    },
+  }));
   jest.spyOn(window, 'confirm').mockReturnValue(true);
 });
 
@@ -111,7 +123,49 @@ it.each(['clone', 'resume'] as const)(
     expect(apiService.cloneCampaign).toHaveBeenCalledTimes(1);
     const calls = jest.mocked(prepareCampaignCreationDraft).mock.calls;
     expect(calls[0][0].uuid).toBe('cloned');
+    expect(calls[0][0].segment.campaignTitle).toBe('Fresh backend campaign');
+    expect(apiService.getCampaign).toHaveBeenCalledWith('cloned');
     expect(calls[1][0]).toEqual(calls[0][0]);
     localStorage.clear();
   }
 );
+
+it('loads an initiated campaign from the backend without cloning it', async () => {
+  const campaign = {
+    id: 4,
+    uuid: 'source',
+    title: 'Stale report title',
+    status: 'initiated',
+    audience_targeting_method: 'standard',
+  } as any;
+  render(
+    <CampaignsTable
+      items={[campaign]}
+      copy={copy}
+      formatDateTime={() => '-'}
+      onTableScroll={() => {}}
+      onDetails={() => {}}
+      truncateText={value => value}
+      bulkHideMode={false}
+      bulkUnhideMode={false}
+      bulkClickReportMode={false}
+      selectedCampaignIds={[]}
+      onToggleCampaignSelection={() => {}}
+    />
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: copy.resume.button }));
+
+  await waitFor(() =>
+    expect(prepareCampaignCreationDraft).toHaveBeenCalledTimes(1)
+  );
+  expect(apiService.getCampaign).toHaveBeenCalledWith('source');
+  expect(apiService.cloneCampaign).not.toHaveBeenCalled();
+  expect(
+    jest.mocked(prepareCampaignCreationDraft).mock.calls[0][0]
+  ).toMatchObject({
+    id: 4,
+    uuid: 'source',
+    segment: { campaignTitle: 'Fresh backend campaign' },
+  });
+});

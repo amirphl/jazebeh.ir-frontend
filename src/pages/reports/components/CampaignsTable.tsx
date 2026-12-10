@@ -93,6 +93,22 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
   const canResume = (status: string) =>
     status === 'initiated' || status === 'in-progress';
 
+  const loadCampaign = async (
+    uuid: string,
+    fallbackError: string
+  ): Promise<GetCampaignResponse> => {
+    const response = await apiService.getCampaign(uuid);
+    if (
+      !response.success ||
+      !response.data ||
+      typeof response.data.uuid !== 'string' ||
+      response.data.uuid.trim() !== uuid.trim()
+    ) {
+      throw new Error(response.message || fallbackError);
+    }
+    return response.data;
+  };
+
   const loadSmartTargetingSelection = async (
     campaign: GetCampaignResponse,
     fallbackError: string
@@ -161,10 +177,6 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
     setCloning(prev => ({ ...prev, [campaign.uuid]: true }));
     try {
       apiService.setAccessToken(accessToken);
-      const smartTargetingSelection = await loadSmartTargetingSelection(
-        campaign,
-        copy.clone.error
-      );
       const cloneRes = await apiService.cloneCampaign(campaign.uuid);
       if (
         !cloneRes.success ||
@@ -175,7 +187,15 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
       ) {
         throw new Error(cloneRes.message || copy.clone.error);
       }
-      const clonedDraft = normalizeCampaignResponseToDraft(campaign, {
+      const clonedCampaign = await loadCampaign(
+        cloneRes.data.uuid,
+        copy.clone.error
+      );
+      const smartTargetingSelection = await loadSmartTargetingSelection(
+        clonedCampaign,
+        copy.clone.error
+      );
+      const clonedDraft = normalizeCampaignResponseToDraft(clonedCampaign, {
         id: cloneRes.data.id,
         uuid: cloneRes.data.uuid,
         clearSchedule: true,
@@ -241,13 +261,9 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
     resumingUuidsRef.current.add(campaign.uuid);
     setResuming(prev => ({ ...prev, [campaign.uuid]: true }));
     try {
-      const smartTargetingSelection = await loadSmartTargetingSelection(
-        campaign,
-        copy.resume.error
-      );
+      apiService.setAccessToken(accessToken);
       let draft;
       if (campaign.status === 'in-progress') {
-        apiService.setAccessToken(accessToken);
         const cloneResponse = await apiService.cloneCampaign(campaign.uuid);
         if (
           !cloneResponse.success ||
@@ -258,7 +274,15 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
         ) {
           throw new Error(cloneResponse.message || copy.resume.error);
         }
-        draft = normalizeCampaignResponseToDraft(campaign, {
+        const clonedCampaign = await loadCampaign(
+          cloneResponse.data.uuid,
+          copy.resume.error
+        );
+        const smartTargetingSelection = await loadSmartTargetingSelection(
+          clonedCampaign,
+          copy.resume.error
+        );
+        draft = normalizeCampaignResponseToDraft(clonedCampaign, {
           id: cloneResponse.data.id,
           uuid: cloneResponse.data.uuid,
           clearSchedule: true,
@@ -266,7 +290,18 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
           smartTargetingSelectionDirty: false,
         });
       } else {
-        draft = normalizeCampaignResponseToDraft(campaign, {
+        const resumedCampaign = await loadCampaign(
+          campaign.uuid,
+          copy.resume.error
+        );
+        if (resumedCampaign.status !== 'initiated') {
+          throw new Error(copy.resume.error);
+        }
+        const smartTargetingSelection = await loadSmartTargetingSelection(
+          resumedCampaign,
+          copy.resume.error
+        );
+        draft = normalizeCampaignResponseToDraft(resumedCampaign, {
           smartTargetingSelection,
           smartTargetingSelectionDirty: false,
         });
