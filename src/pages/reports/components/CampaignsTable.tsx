@@ -13,6 +13,9 @@ import {
 import type { SmartTargetingDraftSelection } from '../../../utils/campaignCreationDraft';
 import {
   clearDraftRecovery,
+  clearCloneRecoveryIdentity,
+  loadCloneRecoveryIdentities,
+  saveCloneRecoveryIdentity,
   loadDraftRecoveries,
   saveDraftRecovery,
 } from '../../../utils/campaignDraftRecovery';
@@ -76,6 +79,10 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
   const [pendingClones, setPendingClones] = useState<
     Record<string, CampaignData>
   >(() => loadDraftRecoveries(userUuid, 'clone'));
+  const [cloneIdentities, setCloneIdentities] = useState(() =>
+    loadCloneRecoveryIdentities(userUuid)
+  );
+  const cloneIdentitiesRef = useRef(cloneIdentities);
   const [pendingResumes, setPendingResumes] = useState<
     Record<string, CampaignData>
   >(() => loadDraftRecoveries(userUuid, 'resume'));
@@ -84,6 +91,9 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
   >({});
   useEffect(() => {
     setPendingClones(loadDraftRecoveries(userUuid, 'clone'));
+    const identities = loadCloneRecoveryIdentities(userUuid);
+    cloneIdentitiesRef.current = identities;
+    setCloneIdentities(identities);
     setPendingResumes(loadDraftRecoveries(userUuid, 'resume'));
     setVolatileRecoveries({});
   }, [userUuid]);
@@ -158,6 +168,7 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
         showError(copy.clone.draftSaveFailed);
       else {
         clearDraftRecovery(userUuid, 'clone', campaign.uuid);
+        clearCloneRecoveryIdentity(userUuid, campaign.uuid);
         showSuccess(copy.clone.success);
         window.location.href = ROUTES.CAMPAIGN_CREATION.path;
       }
@@ -177,18 +188,36 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
     setCloning(prev => ({ ...prev, [campaign.uuid]: true }));
     try {
       apiService.setAccessToken(accessToken);
-      const cloneRes = await apiService.cloneCampaign(campaign.uuid);
-      if (
-        !cloneRes.success ||
-        typeof cloneRes.data?.uuid !== 'string' ||
-        !cloneRes.data.uuid.trim() ||
-        !Number.isInteger(cloneRes.data.id) ||
-        cloneRes.data.id <= 0
-      ) {
-        throw new Error(cloneRes.message || copy.clone.error);
+      let identity = cloneIdentitiesRef.current[campaign.uuid];
+      if (!identity) {
+        const cloneRes = await apiService.cloneCampaign(campaign.uuid);
+        if (
+          !cloneRes.success ||
+          typeof cloneRes.data?.uuid !== 'string' ||
+          !cloneRes.data.uuid.trim() ||
+          !Number.isSafeInteger(cloneRes.data.id) ||
+          cloneRes.data.id <= 0
+        ) {
+          throw new Error(cloneRes.message || copy.clone.error);
+        }
+        identity = { id: cloneRes.data.id, uuid: cloneRes.data.uuid };
+        cloneIdentitiesRef.current = {
+          ...cloneIdentitiesRef.current,
+          [campaign.uuid]: identity,
+        };
+        setCloneIdentities(cloneIdentitiesRef.current);
+        const saved = saveCloneRecoveryIdentity(
+          userUuid,
+          campaign.uuid,
+          identity
+        );
+        setVolatileRecoveries(prev => ({
+          ...prev,
+          [`clone:${campaign.uuid}`]: !saved,
+        }));
       }
       const clonedCampaign = await loadCampaign(
-        cloneRes.data.uuid,
+        identity.uuid,
         copy.clone.error
       );
       const smartTargetingSelection = await loadSmartTargetingSelection(
@@ -196,8 +225,8 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
         copy.clone.error
       );
       const clonedDraft = normalizeCampaignResponseToDraft(clonedCampaign, {
-        id: cloneRes.data.id,
-        uuid: cloneRes.data.uuid,
+        id: identity.id,
+        uuid: identity.uuid,
         clearSchedule: true,
         smartTargetingSelection,
         smartTargetingSelectionDirty: false,
@@ -218,6 +247,7 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
         return;
       }
       clearDraftRecovery(userUuid, 'clone', campaign.uuid);
+      clearCloneRecoveryIdentity(userUuid, campaign.uuid);
       showSuccess(copy.clone.success);
       window.location.href = ROUTES.CAMPAIGN_CREATION.path;
     } catch (e) {
@@ -233,7 +263,8 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
     if (
       resumingUuidsRef.current.has(campaign.uuid) ||
       cloningUuidsRef.current.has(campaign.uuid) ||
-      pendingClones[campaign.uuid]
+      pendingClones[campaign.uuid] ||
+      cloneIdentities[campaign.uuid]
     )
       return;
     const pending = pendingResumes[campaign.uuid];
@@ -262,50 +293,21 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
     setResuming(prev => ({ ...prev, [campaign.uuid]: true }));
     try {
       apiService.setAccessToken(accessToken);
-      let draft;
-      if (campaign.status === 'in-progress') {
-        const cloneResponse = await apiService.cloneCampaign(campaign.uuid);
-        if (
-          !cloneResponse.success ||
-          typeof cloneResponse.data?.uuid !== 'string' ||
-          !cloneResponse.data.uuid.trim() ||
-          !Number.isInteger(cloneResponse.data.id) ||
-          cloneResponse.data.id <= 0
-        ) {
-          throw new Error(cloneResponse.message || copy.resume.error);
-        }
-        const clonedCampaign = await loadCampaign(
-          cloneResponse.data.uuid,
-          copy.resume.error
-        );
-        const smartTargetingSelection = await loadSmartTargetingSelection(
-          clonedCampaign,
-          copy.resume.error
-        );
-        draft = normalizeCampaignResponseToDraft(clonedCampaign, {
-          id: cloneResponse.data.id,
-          uuid: cloneResponse.data.uuid,
-          clearSchedule: true,
-          smartTargetingSelection,
-          smartTargetingSelectionDirty: false,
-        });
-      } else {
-        const resumedCampaign = await loadCampaign(
-          campaign.uuid,
-          copy.resume.error
-        );
-        if (resumedCampaign.status !== 'initiated') {
-          throw new Error(copy.resume.error);
-        }
-        const smartTargetingSelection = await loadSmartTargetingSelection(
-          resumedCampaign,
-          copy.resume.error
-        );
-        draft = normalizeCampaignResponseToDraft(resumedCampaign, {
-          smartTargetingSelection,
-          smartTargetingSelectionDirty: false,
-        });
+      const resumedCampaign = await loadCampaign(
+        campaign.uuid,
+        copy.resume.error
+      );
+      if (!canResume(resumedCampaign.status)) {
+        throw new Error(copy.resume.notAllowed);
       }
+      const smartTargetingSelection = await loadSmartTargetingSelection(
+        resumedCampaign,
+        copy.resume.error
+      );
+      const draft = normalizeCampaignResponseToDraft(resumedCampaign, {
+        smartTargetingSelection,
+        smartTargetingSelectionDirty: false,
+      });
       const savedRecovery = saveDraftRecovery(
         userUuid,
         'resume',
@@ -461,20 +463,24 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
                     >
                       <div className='flex flex-col gap-2'>
                         {(pendingClones[campaign.uuid] ||
+                          cloneIdentities[campaign.uuid] ||
                           pendingResumes[campaign.uuid]) && (
                           <p role='alert' className='text-sm text-red-700'>
                             {pendingClones[campaign.uuid]
                               ? copy.clone.draftSaveFailed
-                              : copy.resume.draftSaveFailed}{' '}
+                              : cloneIdentities[campaign.uuid]
+                                ? copy.clone.lookupFailed
+                                : copy.resume.draftSaveFailed}{' '}
                             ID:{' '}
                             {
                               (
                                 pendingClones[campaign.uuid] ||
+                                cloneIdentities[campaign.uuid] ||
                                 pendingResumes[campaign.uuid]
                               ).id
                             }
                             {volatileRecoveries[
-                              `${pendingClones[campaign.uuid] ? 'clone' : 'resume'}:${campaign.uuid}`
+                              `${pendingClones[campaign.uuid] || cloneIdentities[campaign.uuid] ? 'clone' : 'resume'}:${campaign.uuid}`
                             ] && ` ${copy.recoveryNotSaved}`}
                           </p>
                         )}
@@ -517,7 +523,8 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
                           >
                             {cloning[campaign.uuid]
                               ? copy.loading
-                              : pendingClones[campaign.uuid]
+                              : pendingClones[campaign.uuid] ||
+                                  cloneIdentities[campaign.uuid]
                                 ? copy.clone.retryDraft
                                 : copy.clone.button}
                           </button>
@@ -531,7 +538,8 @@ const CampaignsTable: React.FC<CampaignsTableProps> = ({
                             disabled={
                               resuming[campaign.uuid] ||
                               cloning[campaign.uuid] ||
-                              !!pendingClones[campaign.uuid]
+                              !!pendingClones[campaign.uuid] ||
+                              !!cloneIdentities[campaign.uuid]
                             }
                             className={`${actionButtonCls} bg-emerald-600 hover:bg-emerald-700`}
                           >

@@ -1,6 +1,8 @@
 import { beforeEach, expect, it, jest } from '@jest/globals';
 import {
   clearAllDraftRecoveries,
+  saveCloneRecoveryIdentity,
+  loadCloneRecoveryIdentities,
   clearDraftRecovery,
   loadDraftRecoveries,
   saveDraftRecovery,
@@ -43,4 +45,16 @@ it('reports when recovery storage is unavailable', () => {
   } finally {
     setItem.mockRestore();
   }
+});
+
+it('stores clone identities separately by account and clears them with recoveries', () => {
+  expect(
+    saveCloneRecoveryIdentity('user-a', 'source', { id: 8, uuid: 'cloned' })
+  ).toBe(true);
+  expect(loadCloneRecoveryIdentities('user-a')).toEqual({
+    source: { id: 8, uuid: 'cloned' },
+  });
+  expect(loadCloneRecoveryIdentities('user-b')).toEqual({});
+  clearAllDraftRecoveries();
+  expect(loadCloneRecoveryIdentities('user-a')).toEqual({});
 });
