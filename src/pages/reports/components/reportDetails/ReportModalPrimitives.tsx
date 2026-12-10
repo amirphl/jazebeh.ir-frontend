@@ -2,6 +2,7 @@ import React from 'react';
 
 interface ReportModalShellProps {
   title: string;
+  onClose: () => void;
   subtitle?: string;
   badge?: React.ReactNode;
   actions?: React.ReactNode;
@@ -11,6 +12,7 @@ interface ReportModalShellProps {
 
 export const ReportModalShell: React.FC<ReportModalShellProps> = ({
   title,
+  onClose,
   subtitle,
   badge,
   actions,
@@ -18,7 +20,12 @@ export const ReportModalShell: React.FC<ReportModalShellProps> = ({
   children,
 }) => {
   return (
-    <div className='fixed inset-0 z-50 flex items-end justify-center bg-slate-950/70 p-0 backdrop-blur-sm sm:items-center sm:p-4'>
+    <div
+      className='fixed inset-0 z-50 flex items-end justify-center bg-slate-950/70 p-0 backdrop-blur-sm sm:items-center sm:p-4'
+      onClick={event => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
       <div className='flex h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-auto sm:max-h-[96dvh] sm:max-w-[1600px] sm:rounded-[2rem]'>
         <div className='bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.18),_transparent_32%),linear-gradient(135deg,_#0f172a,_#1e293b_55%,_#334155)] px-5 pb-6 pt-5 text-white sm:px-8 sm:pt-7'>
           <div className='flex items-start justify-between gap-4'>
