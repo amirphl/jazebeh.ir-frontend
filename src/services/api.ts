@@ -77,6 +77,7 @@ import {
   ListActiveLineNumbersResponse,
   ListLatestSegmentPriceFactorsResponse,
   GetLastInitiatedCampaignResponse,
+  GetCampaignResponse,
 } from '../types/campaign';
 import {
   SubmitDepositReceiptRequest,
@@ -1214,6 +1215,34 @@ class ApiService {
         method: 'GET',
       }
     );
+  }
+
+  async getCampaign(
+    uuid: string,
+    signal?: AbortSignal
+  ): Promise<ApiResponse<GetCampaignResponse>> {
+    if (typeof uuid !== 'string' || !uuid.trim()) {
+      return this.createErrorResponse('INVALID_CAMPAIGN_UUID');
+    }
+
+    // The customer API exposes campaign details through the paginated list.
+    for (let page = 1; ; page += 1) {
+      const response = await this.listCampaigns({ page, limit: 100 }, signal);
+      if (!response.success || !response.data) {
+        return this.createErrorResponse(
+          response.error?.code || 'CAMPAIGN_LOOKUP_FAILED',
+          response.message
+        );
+      }
+      const campaign = response.data.items.find(
+        item => item.uuid === uuid.trim()
+      );
+      if (campaign)
+        return { success: true, message: response.message, data: campaign };
+      if (page >= response.data.pagination.total_pages || signal?.aborted)
+        break;
+    }
+    return this.createErrorResponse('CAMPAIGN_NOT_FOUND');
   }
 
   async cloneCampaign(
