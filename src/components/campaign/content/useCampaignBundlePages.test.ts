@@ -126,7 +126,7 @@ it('loads ten at a time, retries a failed page, and restores an older selection'
   try {
     const { result } = renderHook(() => useCampaignBundlePages('token', 23));
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 310));
+      await new Promise(resolve => setTimeout(resolve, 410));
     });
     await waitFor(() => expect(result.current.selected?.label).toBe('Saved'));
     expect(result.current.options).toHaveLength(10);
@@ -141,6 +141,39 @@ it('loads ten at a time, retries a failed page, and restores an older selection'
     expect(result.current.options).toHaveLength(23);
     expect(list.mock.calls.map(([params]) => params)).toEqual(
       [1, 2, 2, 3].map(page => ({ page, limit: 10 }))
+    );
+  } finally {
+    jest.restoreAllMocks();
+  }
+});
+
+it('waits until typing stops and only requests the final search term', async () => {
+  const list = jest.spyOn(apiService, 'listBundles').mockResolvedValue({
+    success: true,
+    data: {
+      items: [{ id: 1, title: 'alpha result' }],
+      pagination: { total_pages: 1 },
+    },
+  } as Awaited<ReturnType<typeof apiService.listBundles>>);
+  try {
+    const { rerender } = renderHook(
+      ({ term }) => useCampaignBundlePages('token', null, term),
+      { initialProps: { term: 'a' } }
+    );
+    for (const term of ['al', 'alp', 'alph', 'alpha']) {
+      await act(async () => {
+        await new Promise(resolve => setTimeout(resolve, 50));
+      });
+      rerender({ term });
+    }
+    expect(list).not.toHaveBeenCalled();
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 410));
+    });
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(list).toHaveBeenCalledWith(
+      { page: 1, limit: 10, title: 'alpha' },
+      expect.any(AbortSignal)
     );
   } finally {
     jest.restoreAllMocks();
@@ -164,7 +197,7 @@ it('sends partial title searches to the server and paginates with the same title
       useCampaignBundlePages('token', null, 'pha')
     );
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 310));
+      await new Promise(resolve => setTimeout(resolve, 410));
     });
     expect(list.mock.calls[0][0]).toEqual({ page: 1, limit: 10, title: 'pha' });
     await act(async () => result.current.load());
@@ -196,13 +229,13 @@ it('clearing search resets pagination and loads the unfiltered first page', asyn
       { initialProps: { term: 'alpha' } }
     );
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 310));
+      await new Promise(resolve => setTimeout(resolve, 410));
     });
     await act(async () => result.current.load());
     rerender({ term: '' });
     expect(result.current.options).toEqual([]);
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 310));
+      await new Promise(resolve => setTimeout(resolve, 410));
     });
     expect(list.mock.calls[2][0]).toEqual({ page: 1, limit: 10 });
     expect(result.current.options[0].label).toBe('All');
@@ -237,7 +270,7 @@ it('ignores an in-flight response after the search term changes', async () => {
       { initialProps: { term: 'old' } }
     );
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 310));
+      await new Promise(resolve => setTimeout(resolve, 410));
     });
     rerender({ term: 'new' });
     await act(async () => {
@@ -252,7 +285,7 @@ it('ignores an in-flight response after the search term changes', async () => {
     });
     expect(result.current.options).toEqual([]);
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 310));
+      await new Promise(resolve => setTimeout(resolve, 410));
     });
     expect(list.mock.calls[1][0]).toEqual({ page: 1, limit: 10, title: 'new' });
     expect(result.current.options[0].label).toBe('New result');
@@ -278,7 +311,7 @@ it('keeps a saved selection available when it is outside the search results', as
       useCampaignBundlePages('token', 23, 'search')
     );
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 310));
+      await new Promise(resolve => setTimeout(resolve, 410));
     });
     await waitFor(() =>
       expect(result.current.selected?.label).toBe('Saved selection')
@@ -287,6 +320,38 @@ it('keeps a saved selection available when it is outside the search results', as
       'Search match',
     ]);
   } finally {
+    jest.restoreAllMocks();
+  }
+});
+
+it('does not load the previous query during the debounce window', async () => {
+  jest.useFakeTimers();
+  const list = jest.spyOn(apiService, 'listBundles').mockResolvedValue({
+    success: true,
+    data: { items: [], pagination: { total_pages: 1 } },
+  } as any);
+  try {
+    const { result, rerender } = renderHook(
+      ({ term }) => useCampaignBundlePages('token', null, term),
+      { initialProps: { term: 'old' } }
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(400);
+    });
+    rerender({ term: 'new' });
+    await act(async () => {
+      await result.current.load();
+    });
+    expect(list).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      jest.advanceTimersByTime(400);
+    });
+    expect(list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: 'new' }),
+      expect.anything()
+    );
+  } finally {
+    jest.useRealTimers();
     jest.restoreAllMocks();
   }
 });
