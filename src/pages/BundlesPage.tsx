@@ -38,7 +38,6 @@ const BundlesPage: React.FC = () => {
     limit,
     titleFilter,
     customerFilter,
-    customerOptions,
     totalItems,
     totalPages,
     setPage,
@@ -176,14 +175,11 @@ const BundlesPage: React.FC = () => {
           copy={copy}
           titleFilter={titleFilter}
           customerFilter={customerFilter}
-          customerOptions={customerOptions}
           onTitleFilterChange={value => {
             setTitleFilter(value);
-            setPage(1);
           }}
           onCustomerFilterChange={value => {
             setCustomerFilter(value);
-            setPage(1);
           }}
           onClear={clearFilters}
         />

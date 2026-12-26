@@ -6,6 +6,13 @@ import { getSmartTargetingExactCapacityInputKey } from '../utils/smartTargetingE
 import CampaignCreationPage from './CampaignCreationPage';
 import { apiService } from '../services/api';
 
+jest.mock('../components/campaign/content/useLineNumbers', () => ({
+  useLineNumbers: () => ({
+    lineNumberOptions: ['123', '111'].map(value => ({ value, label: value })),
+    isLoading: false,
+    error: null,
+  }),
+}));
 jest.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ accessToken: 'token', user: null }),
   registerCampaignClearFunction: () => undefined,

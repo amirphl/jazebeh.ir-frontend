@@ -3,6 +3,7 @@ import SatrapDialog from '../../../components/admin/SatrapDialog';
 import { AdminLineNumberFormValues } from '../types';
 import { AdminLineNumbersCopy } from '../translations';
 import { formatBooleanLabel, getDisplayValue } from '../utils';
+import { SMSProvider } from '../../../types/admin';
 
 interface CreateLineNumberModalProps {
   copy: AdminLineNumbersCopy;
@@ -80,6 +81,27 @@ const CreateLineNumberModal: React.FC<CreateLineNumberModalProps> = ({
             value={values.lineNumber}
             onChange={event => onChange('lineNumber', event.target.value)}
           />
+        </div>
+
+        <div>
+          <label
+            htmlFor='line-number-provider'
+            className='mb-1 block text-sm font-medium text-gray-700'
+          >
+            {copy.form.fields.provider}
+          </label>
+          <select
+            id='line-number-provider'
+            className='min-h-11 w-full rounded border border-gray-300 px-3 text-base sm:min-h-0 sm:text-sm'
+            value={values.provider}
+            onChange={event =>
+              onChange('provider', event.target.value as SMSProvider)
+            }
+          >
+            <option value='payamsms'>payamsms</option>
+            <option value='candoo'>candoo</option>
+            <option value='persiafava'>persiafava</option>
+          </select>
         </div>
 
         <div>
@@ -163,6 +185,10 @@ const CreateLineNumberModal: React.FC<CreateLineNumberModalProps> = ({
         <div>
           <strong>{copy.confirm.fields.lineNumber}: </strong>
           {getDisplayValue(values.lineNumber.trim(), copy.common.empty)}
+        </div>
+        <div>
+          <strong>{copy.confirm.fields.provider}: </strong>
+          {values.provider}
         </div>
         <div>
           <strong>{copy.confirm.fields.priceFactor}: </strong>

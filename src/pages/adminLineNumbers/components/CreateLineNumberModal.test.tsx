@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { AdminLineNumberFormValues } from '../types';
 import { adminLineNumbersTranslations } from '../translations';
@@ -9,6 +9,7 @@ const copy = adminLineNumbersTranslations.en;
 const values: AdminLineNumberFormValues = {
   name: 'Primary sender',
   lineNumber: '100001',
+  provider: 'candoo',
   priceFactor: '1.2',
   priority: '1',
   isActive: true,
@@ -57,6 +58,10 @@ describe('CreateLineNumberModal', () => {
     const lineInput = screen.getByLabelText(copy.form.fields.lineNumber);
     expect(lineInput.className).toContain('min-h-11');
     expect(lineInput.className).toContain('text-base');
+    fireEvent.change(screen.getByLabelText(copy.form.fields.provider), {
+      target: { value: 'persiafava' },
+    });
+    expect(onChange).toHaveBeenCalledWith('provider', 'persiafava');
     fireEvent.click(screen.getByRole('button', { name: copy.common.submit }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
@@ -81,6 +86,11 @@ describe('CreateLineNumberModal', () => {
 
     expect(
       screen.getByRole('dialog', { name: copy.confirm.title })
+    ).not.toBeNull();
+    expect(
+      within(
+        screen.getByRole('dialog', { name: copy.confirm.title })
+      ).getByText('candoo')
     ).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: copy.common.confirm }));
     expect(onConfirm).toHaveBeenCalledTimes(1);

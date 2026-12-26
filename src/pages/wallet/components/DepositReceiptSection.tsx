@@ -3,8 +3,9 @@ import {
   MAX_DEPOSIT_CHARGE,
   DEPOSIT_CHARGE_STEP,
 } from '../constants';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../../../components/ui/Button';
+import SatrapDialog from '../../../components/admin/SatrapDialog';
 import { Download } from 'lucide-react';
 import { downloadBlob } from '../utils/download';
 import { useToast } from '../../../hooks/useToast';
@@ -13,6 +14,7 @@ import apiService from '../../../services/api';
 import { useDepositReceipts } from '../hooks/useDepositReceipts';
 import {
   DepositReceiptItem,
+  TransactionHistoryItem,
   ProformaPreviewResponse,
   UpdateDepositReceiptFileRequest,
 } from '../../../types/payments';
@@ -47,15 +49,30 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
   const { showError, showSuccess } = useToast();
   const langCode = (language || 'en').toLowerCase() === 'fa' ? 'FA' : 'EN';
   const copy = useMemo(() => getWalletCopy(language), [language]);
-  const { items, loading, error, refresh } = useDepositReceipts(
+  const { items, loading, loadingMore, error, refresh, pagination, pageSize, setPageSize, hasMore, loadNextPage } = useDepositReceipts(
     accessToken,
     langCode
   );
+
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const node = loadMoreRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined' || !hasMore || loading || loadingMore || error) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) void loadNextPage();
+    }, { rootMargin: '200px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, loading, loadingMore, error, loadNextPage]);
 
   const [filePayload, setFilePayload] = useState<FilePayload | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [note, setNote] = useState('');
+  const [selectedReceiptNote, setSelectedReceiptNote] = useState<string | null>(null);
+  const [invoiceLoading, setInvoiceLoading] = useState<string | null>(null);
+  const [receiptTransactions, setReceiptTransactions] = useState<Record<string, TransactionHistoryItem>>({});
+  const [invoiceLookup, setInvoiceLookup] = useState<'idle' | 'loading' | 'failed'>('idle');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [proformaAmountLoading, setProformaAmountLoading] = useState(false);
@@ -75,6 +92,53 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
 
   const amountValid = isValidDepositAmount(amount);
   const taxedAmount = amountValid ? Math.round(amount * 1.1) : null;
+  useEffect(() => {
+    if (!accessToken) return;
+    const unresolved = new Map(items.filter(item =>
+      item.status.toLowerCase() === 'approved' &&
+      (!item.customer_invoice_uuid && (item.transaction_invoice_id == null || !item.transaction_uuid))
+    ).map(item => [item.uuid, item]));
+    if (!unresolved.size) {
+      setInvoiceLookup('idle');
+      setReceiptTransactions({});
+      return;
+    }
+    let cancelled = false;
+    setInvoiceLookup('loading');
+    const loadTransactions = async () => {
+      const matches: Record<string, TransactionHistoryItem> = {};
+      let page = 1;
+      try {
+        apiService.setAccessToken(accessToken);
+        while (unresolved.size && !cancelled) {
+          const response = await apiService.getPaymentHistory({ page, page_size: 100 });
+          if (!response.success || !response.data) throw new Error('Invoice lookup failed');
+          const data = response.data;
+          for (const transaction of data.items || []) {
+            for (const [receiptUuid, receipt] of unresolved) {
+              if (transaction.receipt_uuid === receiptUuid || (receipt.transaction_uuid && transaction.uuid === receipt.transaction_uuid)) {
+                matches[receiptUuid] = transaction;
+                unresolved.delete(receiptUuid);
+              }
+            }
+          }
+          if (!data.pagination?.has_next) break;
+          page += 1;
+        }
+        if (!cancelled) {
+          setReceiptTransactions(matches);
+          setInvoiceLookup('idle');
+        }
+      } catch {
+        if (!cancelled) {
+          setReceiptTransactions(matches);
+          setInvoiceLookup('failed');
+        }
+      }
+    };
+    void loadTransactions();
+    return () => { cancelled = true; };
+  }, [accessToken, items]);
   const getLocalizedStatus = (status: string) => {
     const trimmed = status?.trim();
     if (!trimmed) return '-';
@@ -86,6 +150,61 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
     const trimmed = reason?.trim();
     if (!trimmed) return null;
     return copy.depositRejectionReasons[trimmed] || trimmed;
+  };
+  const renderReceiptNote = (receiptNote?: string | null) => {
+    if (!receiptNote?.trim()) return <span className='text-gray-400'>-</span>;
+    const normalizedNote = receiptNote.replace(/\s+/g, ' ').trim();
+    const characters = Array.from(normalizedNote);
+    const preview = characters.slice(0, 80).join('');
+    return (
+      <button
+        type='button'
+        onClick={() => setSelectedReceiptNote(receiptNote)}
+        className='max-w-full break-words text-start text-primary-700 underline hover:text-primary-900'
+      >
+        {preview}{characters.length > 80 ? '…' : ''}
+      </button>
+    );
+  };
+  const renderInvoiceActions = (receipt: DepositReceiptItem) => {
+    const transaction = receiptTransactions[receipt.uuid];
+    const transactionUuid = receipt.transaction_uuid || transaction?.uuid;
+    const structuredInvoiceId = receipt.transaction_invoice_id ?? transaction?.transaction_invoice_id;
+    const uploadedInvoiceUuid = receipt.customer_invoice_uuid || transaction?.customer_invoice_uuid;
+    if (!(structuredInvoiceId != null && transactionUuid) && !uploadedInvoiceUuid) {
+      const isApproved = receipt.status.toLowerCase() === 'approved';
+      const label = isApproved && invoiceLookup === 'loading'
+        ? (langCode === 'FA' ? 'در حال بررسی فاکتور…' : 'Checking invoice…')
+        : isApproved && invoiceLookup === 'failed'
+          ? (langCode === 'FA' ? 'بررسی فاکتور ناموفق بود' : 'Could not check invoice')
+          : isApproved && !transactionUuid
+            ? (langCode === 'FA' ? 'اتصال به تراکنش مشخص نیست' : 'Transaction link unavailable')
+            : (langCode === 'FA' ? 'فاکتور در اطلاعات تراکنش موجود نیست' : 'Invoice not present in transaction data');
+      return <span className='text-xs text-gray-500'>{label}</span>;
+    }
+    const download = async (structured: boolean) => {
+      if (!accessToken) return;
+      setInvoiceLoading(receipt.uuid);
+      apiService.setAccessToken(accessToken);
+      try {
+        const response = structured && transactionUuid
+          ? await apiService.getTransactionInvoice(transactionUuid)
+          : await apiService.downloadMultimedia(uploadedInvoiceUuid!);
+        if (!response.success || !response.blob) {
+          showError(response.message || copy.invoiceErrors.downloadFailed);
+          return;
+        }
+        downloadBlob(response.blob, response.filename || `invoice-${receipt.uuid}${structured ? '.pdf' : ''}`);
+      } catch {
+        showError(copy.invoiceErrors.downloadFailed);
+      } finally {
+        setInvoiceLoading(null);
+      }
+    };
+    return <div className='flex flex-wrap justify-center gap-2'>
+      {structuredInvoiceId != null && transactionUuid && <Button size='sm' variant='outline' disabled={invoiceLoading === receipt.uuid} onClick={() => download(true)}>{copy.table.invoiceDownload} (PDF)</Button>}
+      {uploadedInvoiceUuid && <Button size='sm' variant='outline' disabled={invoiceLoading === receipt.uuid} onClick={() => download(false)}>{copy.table.invoiceDownload}</Button>}
+    </div>;
   };
 
   const handleFileSelect = async (file: File) => {
@@ -310,8 +429,51 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
           {loading && <span className='text-sm text-gray-500'>Loading…</span>}
           {error && <span className='text-sm text-red-600'>{error}</span>}
         </div>
-        <div className='overflow-auto'>
-          <table className='min-w-full divide-y divide-gray-200 text-sm text-center'>
+        <div className='space-y-3 md:hidden'>
+          {items.map(item => (
+            <article key={item.uuid} className='rounded-lg border border-gray-200 bg-white p-3 text-sm'>
+              <dl className='grid grid-cols-1 gap-2'>
+                <div className='flex justify-between gap-3'>
+                  <dt className='font-medium text-gray-600'>{copy.depositColumnAmount}</dt>
+                  <dd className='text-end'>{item.amount.toLocaleString()} {currencyLabel}</dd>
+                </div>
+                <div className='flex justify-between gap-3'>
+                  <dt className='font-medium text-gray-600'>{copy.depositColumnStatus}</dt>
+                  <dd>{getLocalizedStatus(item.status)}</dd>
+                </div>
+                <div className='flex justify-between gap-3'>
+                  <dt className='font-medium text-gray-600'>{copy.depositColumnCreated}</dt>
+                  <dd className='text-end'>{new Date(item.created_at).toLocaleString()}</dd>
+                </div>
+                <div>
+                  <dt className='font-medium text-gray-600'>{copy.depositColumnRejection}</dt>
+                  <dd className='break-words'>{getLocalizedRejectionReason(item.rejection_note || item.status_reason) || '-'}</dd>
+                </div>
+                <div>
+                  <dt className='font-medium text-gray-600'>{copy.depositColumnNote}</dt>
+                  <dd>{renderReceiptNote(item.note)}</dd>
+                </div>
+                <div className='flex items-center justify-between gap-3'>
+                  <dt className='font-medium text-gray-600'>{copy.depositColumnPreview}</dt>
+                  <dd>
+                    {item.preview_base64 && item.preview_type?.startsWith('image/') ? (
+                      <img src={`data:${item.preview_type};base64,${item.preview_base64}`} alt='preview' className='h-12 w-12 rounded object-cover' />
+                    ) : item.preview_type || copy.depositNoFile}
+                  </dd>
+                </div>
+              </dl>
+              <div className='mt-3 flex justify-end border-t border-gray-100 pt-3'>
+                {renderInvoiceActions(item)}
+                <Button size='sm' variant='outline' onClick={() => handleDownloadFile(item)} disabled={downloadLoadingId === item.uuid} aria-label={copy.depositDownloadFile}>
+                  <Download className='h-4 w-4' />
+                </Button>
+              </div>
+            </article>
+          ))}
+          {items.length === 0 && !loading && !error && <p className='py-4 text-center text-sm text-gray-500'>{copy.table.noTransactions}</p>}
+        </div>
+        <div className='hidden max-w-full overflow-x-auto md:block'>
+          <table className='w-full min-w-[900px] table-fixed divide-y divide-gray-200 text-sm text-center'>
             <thead className='bg-gray-50 text-center'>
               <tr>
                 <th className='px-3 py-2 text-gray-600'>
@@ -326,12 +488,16 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
                 <th className='px-3 py-2 text-gray-600'>
                   {copy.depositColumnPreview}
                 </th>
-                <th className='px-3 py-2 text-gray-600 min-w-[200px]'>
+                <th className='w-[16%] px-3 py-2 text-gray-600'>
                   {copy.depositColumnRejection}
+                </th>
+                <th className='w-[20%] px-3 py-2 text-gray-600'>
+                  {copy.depositColumnNote}
                 </th>
                 <th className='px-3 py-2 text-gray-600'>
                   {copy.depositColumnDownload}
                 </th>
+                <th className='px-3 py-2 text-gray-600'>{copy.table.invoice}</th>
               </tr>
             </thead>
             <tbody className='divide-y divide-gray-100 text-center'>
@@ -366,10 +532,13 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
                       </span>
                     )}
                   </td>
-                  <td className='px-3 py-2 min-w-[200px]'>
+                  <td className='px-3 py-2 break-words'>
                     {getLocalizedRejectionReason(
                       item.rejection_note || item.status_reason
                     ) || <span className='text-gray-400'>-</span>}
+                  </td>
+                  <td className='px-3 py-2 whitespace-pre-wrap break-words'>
+                    {renderReceiptNote(item.note)}
                   </td>
                   <td className='px-3 py-2'>
                     <Button
@@ -382,13 +551,14 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
                       <Download className='h-4 w-4' />
                     </Button>
                   </td>
+                  <td className='px-3 py-2'>{renderInvoiceActions(item)}</td>
                 </tr>
               ))}
-              {items.length === 0 && (
+              {items.length === 0 && !loading && !error && (
                 <tr>
                   <td
                     className='px-3 py-4 text-center text-gray-500'
-                    colSpan={6}
+                    colSpan={8}
                   >
                     {copy.table.noTransactions}
                   </td>
@@ -397,6 +567,18 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
             </tbody>
           </table>
         </div>
+        <div className='flex flex-wrap items-center justify-between gap-2 text-sm text-gray-600'>
+          <label>
+            {langCode === 'FA' ? 'تعداد در هر صفحه' : 'Receipts per page'}{' '}
+            <select value={pageSize} onChange={event => setPageSize(Number(event.target.value))} className='rounded border border-gray-300 p-1'>
+              {[3, 10, 25, 50, 100].map(size => <option key={size} value={size}>{size}</option>)}
+            </select>
+          </label>
+          {pagination && <span>{items.length} / {pagination.total} · {langCode === 'FA' ? 'صفحه' : 'Page'} {pagination.page} / {pagination.total_pages}</span>}
+          {loadingMore && <span>{langCode === 'FA' ? 'در حال بارگذاری…' : 'Loading…'}</span>}
+          {error && <button type='button' className='underline' onClick={() => pagination ? loadNextPage() : refresh()}>{langCode === 'FA' ? 'تلاش مجدد' : 'Retry'}</button>}
+        </div>
+        {hasMore && <div ref={loadMoreRef} aria-hidden='true' />}
       </div>
 
       {proformaPreview && (
@@ -406,6 +588,19 @@ const DepositReceiptSection: React.FC<DepositReceiptSectionProps> = ({
           onClose={() => setProformaPreview(null)}
         />
       )}
+
+      <SatrapDialog
+        open={selectedReceiptNote !== null}
+        title={copy.depositColumnNote}
+        closeLabel={copy.close}
+        presentation='sheet'
+        desktopMaxWidthClassName='sm:max-w-md'
+        onClose={() => setSelectedReceiptNote(null)}
+      >
+        <p className='whitespace-pre-wrap break-words' dir='auto'>
+          {selectedReceiptNote}
+        </p>
+      </SatrapDialog>
 
       <ConfirmationModal
         isOpen={confirmOpen}

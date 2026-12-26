@@ -17,7 +17,7 @@ import { useAdminTransactions } from '../hooks/useAdminTransactions';
 import { AdminTransactionItem } from '../../../types/payments';
 import { AdminTransactionInvoice } from '../../../types/payments';
 import { adminPaymentsApi } from '../api';
-import { formatAdminPaymentsDateTime } from '../utils';
+import { formatAdminPaymentsDateTime, formatAdminPaymentsRial } from '../utils';
 import { getAdminInvoiceLifecycleState } from '../utils/invoiceLifecycle';
 import AdminSavedInvoicePreview from './AdminSavedInvoicePreview';
 import { getWalletCopy } from '../../wallet/translations';
@@ -87,6 +87,7 @@ const AdminTransactionsSection: React.FC<AdminTransactionsSectionProps> = ({
     JSON.stringify(['', '', '', DEFAULT_PAGE_SIZE])
   );
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [selectedNote, setSelectedNote] = useState<string | null>(null);
   const [customerName, setCustomerName] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -128,6 +129,22 @@ const AdminTransactionsSection: React.FC<AdminTransactionsSectionProps> = ({
     uuid: string;
     kind: 'number-conflict' | 'invalid' | 'immutable';
   } | null>(null);
+
+  const renderNote = (note?: string | null) => {
+    if (!note?.trim()) return <span className='text-gray-400'>-</span>;
+    const characters = Array.from(note.replace(/\s+/g, ' ').trim());
+    return (
+      <button
+        type='button'
+        onClick={() => setSelectedNote(note)}
+        className='max-w-full break-words text-start text-primary-700 underline hover:text-primary-900'
+        dir='auto'
+      >
+        {characters.slice(0, 80).join('')}
+        {characters.length > 80 ? '…' : ''}
+      </button>
+    );
+  };
 
   const setInvoiceLookup = useCallback(
     (uuid: string, lookup: InvoiceLookup) => {
@@ -734,8 +751,7 @@ const AdminTransactionsSection: React.FC<AdminTransactionsSectionProps> = ({
                     {copy.transactions.table.amount}
                   </dt>
                   <dd>
-                    {afterTaxAmount(item.amount).toLocaleString()}{' '}
-                    {item.currency}
+                    {formatAdminPaymentsRial(item.amount, language)}
                   </dd>
                 </div>
                 <div>
@@ -770,8 +786,15 @@ const AdminTransactionsSection: React.FC<AdminTransactionsSectionProps> = ({
                       item.customer?.full_name ||
                       copy.transactions.customerInfo.missingValue}
                   </dd>
+                  {item.receipt_method && <dd>{language === 'fa' ? 'فیش واریز' : 'Deposit receipt'}</dd>}
                 </dl>
               </MobileExpandableFields>
+              {item.note?.trim() && (
+                <dl className='mt-2'>
+                  <dt className='font-medium'>{copy.receipts.table.note}</dt>
+                  <dd>{renderNote(item.note)}</dd>
+                </dl>
+              )}
               <div className='mt-3 flex flex-wrap gap-2'>
                 {(invoiceConflict || invalidFile) && (
                   <span role='status'>
@@ -879,6 +902,7 @@ const AdminTransactionsSection: React.FC<AdminTransactionsSectionProps> = ({
               <th className='px-3 py-2'>
                 {copy.transactions.table.customerId}
               </th>
+              <th className='px-3 py-2'>{copy.receipts.table.note}</th>
               <th className='px-3 py-2'>{copy.transactions.table.amount}</th>
               <th className='px-3 py-2'>
                 {copy.transactions.table.customerInfo}
@@ -920,10 +944,13 @@ const AdminTransactionsSection: React.FC<AdminTransactionsSectionProps> = ({
                     {item.customer_full_name ||
                       item.customer?.full_name ||
                       copy.transactions.customerInfo.missingValue}
+                    {item.receipt_method && <div>{language === 'fa' ? 'فیش واریز' : 'Deposit receipt'}</div>}
+                  </td>
+                  <td className='px-3 py-2 max-w-xs whitespace-pre-wrap break-words' dir='auto'>
+                    {renderNote(item.note)}
                   </td>
                   <td className='px-3 py-2'>
-                    {afterTaxAmount(item.amount).toLocaleString()}{' '}
-                    {item.currency}
+                    {formatAdminPaymentsRial(item.amount, language)}
                   </td>
                   <td className='px-3 py-2'>
                     <Button
@@ -1039,7 +1066,7 @@ const AdminTransactionsSection: React.FC<AdminTransactionsSectionProps> = ({
             })}
             {data.items.length === 0 && !loading && (
               <tr>
-                <td className='px-3 py-4 text-center text-gray-500' colSpan={6}>
+                <td className='px-3 py-4 text-center text-gray-500' colSpan={7}>
                   {copy.transactions.errors.noData}
                 </td>
               </tr>
@@ -1071,6 +1098,19 @@ const AdminTransactionsSection: React.FC<AdminTransactionsSectionProps> = ({
           {copy.transactions.nextPage}
         </button>
       </div>
+
+      <SatrapDialog
+        open={selectedNote !== null}
+        title={copy.receipts.table.note}
+        closeLabel={copy.receipts.cancel}
+        presentation='sheet'
+        desktopMaxWidthClassName='sm:max-w-md'
+        onClose={() => setSelectedNote(null)}
+      >
+        <p className='whitespace-pre-wrap break-words' dir='auto'>
+          {selectedNote}
+        </p>
+      </SatrapDialog>
 
       <ConfirmationModal
         isOpen={!!selectedTx}
@@ -1173,8 +1213,7 @@ const AdminTransactionsSection: React.FC<AdminTransactionsSectionProps> = ({
           <div className='space-y-3 text-sm'>
             <div className='rounded-md bg-gray-50 p-3 font-medium text-gray-800'>
               {copy.transactions.customerInfo.transactionAmount}:{' '}
-              {afterTaxAmount(selectedCustomerTx.amount).toLocaleString()}{' '}
-              {selectedCustomerTx.currency}
+              {formatAdminPaymentsRial(afterTaxAmount(selectedCustomerTx.amount), language)}
             </div>
             {[
               {

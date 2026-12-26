@@ -1,6 +1,7 @@
 import { hasUidPlaceholder } from '../../components/campaign/content/useLinkUidPlaceholder';
 import {
   BundleCreateFormValues,
+  BundleActionSummary,
   BundleListItem,
   CreateBundleRequest,
 } from '../../types/bundle';
@@ -111,6 +112,29 @@ export const getBundleClickRate = (bundle: BundleListItem): number | null => {
     return null;
   }
   return clicks / sent;
+};
+
+export const getWholeBundleActionRate = (
+  summary:
+    | Pick<
+        BundleActionSummary,
+        'action_count' | 'bundle_delivered_audience_count'
+      >
+    | null
+    | undefined
+): number | null => {
+  const actions = summary?.action_count;
+  const delivered = summary?.bundle_delivered_audience_count;
+  if (
+    typeof actions !== 'number' ||
+    !Number.isFinite(actions) ||
+    actions < 0 ||
+    typeof delivered !== 'number' ||
+    !Number.isFinite(delivered) ||
+    delivered <= 0
+  )
+    return null;
+  return actions / delivered;
 };
 
 export const formatBundleNumber = (

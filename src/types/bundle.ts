@@ -7,6 +7,7 @@ export interface BundleStatistics {
   totalCampaigns?: number | string | null;
   totalCampaignsPhaseTest?: number | string | null;
   totalCampaignsPhaseExecution?: number | string | null;
+  action_summary?: BundleActionSummary | null;
   [key: string]: unknown;
 }
 
@@ -49,6 +50,7 @@ export interface ListBundlesParams {
   limit: number;
   title?: string;
   target_audience_persona?: string;
+  target_customer_name?: string;
 }
 
 export interface CreateBundleRequest {
@@ -201,10 +203,11 @@ export interface BundleActionFilesQuery {
 export interface BundleActionSummary {
   bundle_id: number;
   has_active_action_files: boolean;
-  action_count: number;
+  action_count?: number | null;
+  bundle_delivered_audience_count?: number | null;
   eligible_delivered_count: number;
   bundle_avg_atr: number | null;
-  updated_at: string;
+  updated_at: string | null;
 }
 export interface BundleActionTagMetric {
   tag_id: number;

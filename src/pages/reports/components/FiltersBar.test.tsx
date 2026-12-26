@@ -21,6 +21,8 @@ const defaultProps = (): React.ComponentProps<typeof FiltersBar> => {
     onBundleIdChange: jest.fn(),
     phaseFilter: '',
     onPhaseChange: jest.fn(),
+    statusFilter: '',
+    onStatusChange: jest.fn(),
     platformFilter: '',
     onPlatformChange: jest.fn(),
     startDate: '',

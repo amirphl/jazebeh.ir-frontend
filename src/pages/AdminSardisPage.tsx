@@ -24,6 +24,14 @@ const AdminSardisPage: React.FC = () => {
       <div className='grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
         <button
           className='min-w-0 rounded border px-4 py-3 text-start hover:bg-gray-50'
+          onClick={() => go('/satrap/sardis/line-assignments')}
+        >
+          {language === 'fa'
+            ? 'تخصیص سرشماره به مشتریان'
+            : 'Customer line assignments'}
+        </button>
+        <button
+          className='min-w-0 rounded border px-4 py-3 text-start hover:bg-gray-50'
           onClick={() => go('/satrap/sardis/line-numbers')}
         >
           <div className='break-words font-medium'>

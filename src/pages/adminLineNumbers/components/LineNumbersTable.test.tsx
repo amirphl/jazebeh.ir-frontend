@@ -11,6 +11,7 @@ const lineNumber: AdminLineNumberDTO = {
   uuid: 'line-number-one',
   name: 'Primary sender',
   line_number: '100001',
+  provider: 'persiafava',
   price_factor: 2.5,
   priority: 1,
   is_active: true,
@@ -23,6 +24,7 @@ describe('LineNumbersTable mobile records', () => {
     const onUpdatePriceFactor = jest.fn(
       () => new Promise<boolean>(() => undefined)
     );
+
     render(
       <LineNumbersTable
         copy={copy}
@@ -37,6 +39,7 @@ describe('LineNumbersTable mobile records', () => {
         onUpdatePriceFactor={onUpdatePriceFactor}
       />
     );
+    expect(screen.getAllByText('persiafava')).toHaveLength(2);
 
     const moreButton = screen.getByRole('button', {
       name: copy.common.showMore,

@@ -3,6 +3,9 @@ import { Language } from '../../hooks/useLanguage';
 const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
+export const formatAdminPaymentsRial = (amountInToman: number, language: Language): string =>
+  `${(amountInToman * 10).toLocaleString(language === 'fa' ? 'fa-IR' : 'en-US')} ${language === 'fa' ? 'ریال' : 'Rial'}`;
+
 const getUserTimeZone = (): string | undefined => {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;

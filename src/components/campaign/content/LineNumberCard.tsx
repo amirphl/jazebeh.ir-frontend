@@ -14,6 +14,9 @@ interface LineNumberCardProps {
   placeholder: string;
   helpText: string;
   priceFactorLabel?: string;
+  loadingText: string;
+  emptyText: string;
+  unavailableText: string;
 }
 
 const LineNumberCard: React.FC<LineNumberCardProps> = ({
@@ -27,8 +30,12 @@ const LineNumberCard: React.FC<LineNumberCardProps> = ({
   placeholder,
   helpText,
   priceFactorLabel,
+  loadingText,
+  emptyText,
+  unavailableText,
 }) => {
   const selected = options.find(opt => opt.value === value);
+  const unavailable = Boolean(value && !selected && !isLoading && !error);
   return (
     <Card>
       <div className='space-y-4'>
@@ -38,18 +45,32 @@ const LineNumberCard: React.FC<LineNumberCardProps> = ({
         </h3>
 
         {error ? (
-          <div className='text-red-600 text-sm'>{error}</div>
+          <div role='alert' className='text-red-600 text-sm'>
+            {error}
+          </div>
         ) : (
           <FormField
             id='lineNumber'
-            label={isLoading ? 'Loading...' : label}
+            label={isLoading ? loadingText : label || title}
             type='select'
             options={options}
-            value={value}
+            value={unavailable ? '' : value}
             onChange={onChange}
+            disabled={isLoading || options.length === 0}
             required
             placeholder={placeholder}
           />
+        )}
+
+        {unavailable && (
+          <div role='alert' className='text-red-600 text-sm'>
+            {unavailableText}: {value}
+          </div>
+        )}
+        {!isLoading && !error && options.length === 0 && (
+          <div role='status' className='text-gray-600 text-sm'>
+            {emptyText}
+          </div>
         )}
 
         {priceFactorLabel && selected?.priceFactor !== undefined && (

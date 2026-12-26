@@ -135,6 +135,14 @@ export const ERROR_MESSAGES: Record<string, ErrorMessage> = {
   },
 
   // Campaign errors
+  LINE_NUMBER_NOT_ASSIGNED: {
+    en: 'This line is not assigned to your account. Please select another line or contact an administrator.',
+    fa: 'این سرشماره به حساب شما اختصاص داده نشده است. سرشماره دیگری انتخاب کنید یا با مدیر تماس بگیرید.',
+  },
+  LINE_NUMBER_UNAVAILABLE: {
+    en: 'This line is inactive or unavailable. Please select another line or contact an administrator.',
+    fa: 'این سرشماره غیرفعال یا در دسترس نیست. سرشماره دیگری انتخاب کنید یا با مدیر تماس بگیرید.',
+  },
   CAMPAIGN_CREATION_FAILED: {
     en: 'Campaign creation failed. Please try again',
     fa: 'ایجاد کمپین ناموفق بود. لطفاً دوباره تلاش کنید',

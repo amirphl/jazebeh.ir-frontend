@@ -16,6 +16,7 @@ import {
 } from '../../../types/bundle';
 import { downloadBlob } from '../../wallet/utils/download';
 import { BundlesCopy } from '../translations';
+import { getWholeBundleActionRate } from '../utils';
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const POLL_MS = 8000;
@@ -323,12 +324,15 @@ const BundleActionDataSection: React.FC<{
               count(summary?.action_count, labels.unavailable),
             ],
             [
-              labels.eligibleDelivered,
-              count(summary?.eligible_delivered_count, labels.unavailable),
+              labels.bundleDeliveredAudience,
+              count(
+                summary?.bundle_delivered_audience_count,
+                labels.unavailable
+              ),
             ],
             [
               labels.averageAtr,
-              atr(summary?.bundle_avg_atr, labels.unavailable),
+              atr(getWholeBundleActionRate(summary), labels.unavailable),
             ],
             [
               labels.updatedAt,

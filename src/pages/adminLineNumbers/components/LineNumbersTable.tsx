@@ -119,6 +119,9 @@ const LineNumbersTable: React.FC<LineNumbersTableProps> = ({
                   {copy.table.lineNumber}
                 </th>
                 <th className='border-b px-3 py-2 text-center'>
+                  {copy.table.provider}
+                </th>
+                <th className='border-b px-3 py-2 text-center'>
                   {copy.table.priority}
                 </th>
                 <th className='border-b px-3 py-2 text-center'>
@@ -136,7 +139,7 @@ const LineNumbersTable: React.FC<LineNumbersTableProps> = ({
               {error ? (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     className='px-3 py-6 text-center text-red-600'
                   >
                     {error}
@@ -145,7 +148,7 @@ const LineNumbersTable: React.FC<LineNumbersTableProps> = ({
               ) : items.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     className='px-3 py-6 text-center text-gray-500'
                   >
                     {copy.table.noItems}
@@ -165,6 +168,9 @@ const LineNumbersTable: React.FC<LineNumbersTableProps> = ({
                     <td className='px-3 py-2'>{index + 1}</td>
                     <td className='px-3 py-2'>
                       {getDisplayValue(item.line_number, copy.common.empty)}
+                    </td>
+                    <td className='px-3 py-2'>
+                      {getDisplayValue(item.provider, copy.common.empty)}
                     </td>
                     <td className='px-3 py-2'>
                       {getDisplayValue(item.priority, copy.common.empty)}
@@ -265,6 +271,8 @@ const LineNumbersTable: React.FC<LineNumbersTableProps> = ({
                     </span>
                   </div>
                   <dl className='grid min-w-0 grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-2 break-words text-sm [&_dd]:min-w-0 [&_dd]:break-words'>
+                    <dt className='text-gray-500'>{copy.table.provider}</dt>
+                    <dd>{getDisplayValue(item.provider, copy.common.empty)}</dd>
                     <dt className='text-gray-500'>{copy.table.priority}</dt>
                     <dd>{getDisplayValue(item.priority, copy.common.empty)}</dd>
                     <dt className='text-gray-500'>{copy.table.active}</dt>

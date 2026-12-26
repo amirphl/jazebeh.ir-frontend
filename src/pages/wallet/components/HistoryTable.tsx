@@ -89,6 +89,7 @@ const HistoryTable: React.FC<HistoryTableProps> = ({
   page,
   hasNext,
   accessToken,
+  language,
   currencyLabel,
   formatDatetime,
   onNext,
@@ -417,6 +418,7 @@ const HistoryTable: React.FC<HistoryTableProps> = ({
                   </td>
                   <td className='px-4 py-3 whitespace-nowrap text-sm text-gray-900 text-center'>
                     {kindLabel(row.kind)}
+                    {row.source.receipt_method && <div>{language === 'fa' ? 'فیش واریز' : 'Deposit receipt'}</div>}
                   </td>
                   <td className='px-4 py-3 whitespace-nowrap text-sm text-gray-900 text-center'>
                     {`${row.amount.toLocaleString()} ${currencyLabel}`}

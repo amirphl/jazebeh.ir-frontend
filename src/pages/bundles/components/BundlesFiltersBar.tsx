@@ -6,7 +6,6 @@ interface BundlesFiltersBarProps {
   copy: BundlesCopy;
   titleFilter: string;
   customerFilter: string;
-  customerOptions: string[];
   onTitleFilterChange: (value: string) => void;
   onCustomerFilterChange: (value: string) => void;
   onClear: () => void;
@@ -16,7 +15,6 @@ const BundlesFiltersBar: React.FC<BundlesFiltersBarProps> = ({
   copy,
   titleFilter,
   customerFilter,
-  customerOptions,
   onTitleFilterChange,
   onCustomerFilterChange,
   onClear,
@@ -41,18 +39,13 @@ const BundlesFiltersBar: React.FC<BundlesFiltersBarProps> = ({
           <label className='mb-2 block text-sm font-semibold text-gray-700'>
             {copy.filters.customerLabel}
           </label>
-          <select
+          <input
+            type='text'
             value={customerFilter}
             onChange={event => onCustomerFilterChange(event.target.value)}
+            placeholder={copy.filters.allCustomers}
             className='input-field'
-          >
-            <option value=''>{copy.filters.allCustomers}</option>
-            {customerOptions.map(option => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
         <div className='lg:pb-0.5'>

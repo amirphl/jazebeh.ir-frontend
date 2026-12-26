@@ -22,6 +22,7 @@ export interface BundlesCopy {
     totalCampaigns: string;
     delivered: string;
     averageClickRate: string;
+    averageActionRate: string;
     actions: string;
     bundleId: string;
     empty: string;
@@ -189,6 +190,7 @@ export interface BundlesCopy {
       summary: string;
       actionCount: string;
       eligibleDelivered: string;
+      bundleDeliveredAudience: string;
       averageAtr: string;
       updatedAt: string;
       tagMetrics: string;
@@ -268,6 +270,7 @@ const bundlesEn: BundlesCopy = {
     totalCampaigns: 'Total Campaigns',
     delivered: '#Delivered messages',
     averageClickRate: 'Average Click Rate',
+    averageActionRate: 'Average ATR',
     actions: 'Actions',
     bundleId: 'Bundle ID',
     empty: 'No bundles found.',
@@ -443,6 +446,7 @@ const bundlesEn: BundlesCopy = {
       summary: 'Bundle ATR summary',
       actionCount: 'Unique actions',
       eligibleDelivered: 'Eligible delivered',
+      bundleDeliveredAudience: 'Bundle delivered audience',
       averageAtr: 'Bundle average ATR',
       updatedAt: 'Last updated',
       tagMetrics: 'Tag ATR metrics',
@@ -526,6 +530,7 @@ const bundlesFa: BundlesCopy = {
     totalCampaigns: 'تعداد کل ارسال‌ها',
     delivered: 'تعداد پیام‌های رسیده',
     averageClickRate: 'میانگین نرخ کلیک',
+    averageActionRate: 'میانگین ATR',
     actions: 'اقدامات',
     bundleId: 'شناسه کمپین',
     empty: 'کمپین‌ای پیدا نشد.',
@@ -702,6 +707,7 @@ const bundlesFa: BundlesCopy = {
       summary: 'خلاصه ATR کمپین',
       actionCount: 'اکشن‌های یکتا',
       eligibleDelivered: 'تحویل‌شده واجد شرایط',
+      bundleDeliveredAudience: 'مخاطبان تحویل‌شده کمپین',
       averageAtr: 'میانگین ATR کمپین',
       updatedAt: 'آخرین به‌روزرسانی',
       tagMetrics: 'معیارهای ATR برچسب',

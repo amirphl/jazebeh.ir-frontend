@@ -182,6 +182,12 @@ export const ROUTES: Record<string, RouteConfig> = {
     title: 'Line Numbers',
     description: 'Admin Line Numbers Management',
   },
+  ADMIN_LINE_ASSIGNMENTS: {
+    path: '/satrap/sardis/line-assignments',
+    page: 'admin-line-assignments',
+    requiresAuth: false,
+    title: 'Customer Line Assignments',
+  },
   ADMIN_CAMPAIGNS: {
     path: '/satrap/campaigns',
     page: 'admin-campaigns',

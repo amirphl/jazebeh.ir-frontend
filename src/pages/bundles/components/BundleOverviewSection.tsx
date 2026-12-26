@@ -10,10 +10,13 @@ import {
 } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 import { useAuth } from '../../../hooks/useAuth';
+import { useLanguage } from '../../../hooks/useLanguage';
 import { BundleListItem } from '../../../types/bundle';
 import { BundlesCopy } from '../translations';
 import {
   getBundleCustomerName,
+  formatBundleRate,
+  getWholeBundleActionRate,
   getBundleJob,
   getBundleJobCategory,
   getBundleObjective,
@@ -36,6 +39,7 @@ const BundleOverviewSection: React.FC<BundleOverviewSectionProps> = ({
   onEdit,
 }) => {
   const { user } = useAuth();
+  const { language } = useLanguage();
   const isAgency = user?.account_type === 'marketing_agency';
 
   const fields = useMemo(() => {
@@ -61,6 +65,15 @@ const BundleOverviewSection: React.FC<BundleOverviewSectionProps> = ({
         value: getBundlePersona(bundle, copy.states.unknown),
         icon: <Users className='h-5 w-5 text-primary-600' />,
       },
+      {
+        label: copy.detailPage.actionData.averageAtr,
+        value: formatBundleRate(
+          getWholeBundleActionRate(bundle.statistics?.action_summary),
+          language === 'fa' ? 'fa-IR' : 'en-US',
+          '—'
+        ),
+        icon: <Target className='h-5 w-5 text-primary-600' />,
+      },
     ];
 
     if (isAgency) {
@@ -84,7 +97,7 @@ const BundleOverviewSection: React.FC<BundleOverviewSectionProps> = ({
     }
 
     return items;
-  }, [bundle, copy, isAgency]);
+  }, [bundle, copy, isAgency, language]);
 
   return (
     <section className='rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6'>

@@ -227,6 +227,7 @@ export const useCampaignList = ({
         ...filters,
         page: DEFAULT_PAGE,
         limit: filters.limit || DEFAULT_LIMIT,
+        orderby: filters.orderby || 'schedule_time_desc',
       };
 
       return runRequest(filtersRef.current, DEFAULT_PAGE, 'replace');

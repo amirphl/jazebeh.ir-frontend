@@ -15,6 +15,7 @@ import { useCampaignBundlePages } from '../../../components/campaign/content/use
 
 export type ReportsOrderBy = NonNullable<ListSMSCampaignsParams['orderby']>;
 export type ReportsPhaseFilter = ListSMSCampaignsParams['phase'] | '';
+export type ReportsStatusFilter = ListSMSCampaignsParams['status'] | '';
 
 interface FiltersBarProps {
   language: 'en' | 'fa';
@@ -26,6 +27,8 @@ interface FiltersBarProps {
   onBundleIdChange: (id: number | null) => void;
   phaseFilter: ReportsPhaseFilter;
   onPhaseChange: (phase: ReportsPhaseFilter) => void;
+  statusFilter: ReportsStatusFilter;
+  onStatusChange: (status: ReportsStatusFilter) => void;
   platformFilter: CampaignPlatform | '';
   onPlatformChange: (platform: CampaignPlatform | '') => void;
   startDate: string;
@@ -54,6 +57,8 @@ const FiltersBar: React.FC<FiltersBarProps> = ({
   onBundleIdChange,
   phaseFilter,
   onPhaseChange,
+  statusFilter,
+  onStatusChange,
   platformFilter,
   onPlatformChange,
   startDate,
@@ -291,6 +296,35 @@ const FiltersBar: React.FC<FiltersBarProps> = ({
             <option value=''>{copy.phaseAll}</option>
             <option value='execution'>{copy.phaseExecution}</option>
             <option value='test'>{copy.phaseTest}</option>
+          </select>
+        </div>
+
+        <div className={fieldCls}>
+          <label className='text-sm font-medium text-gray-700'>
+            {copy.filterByStatus}
+          </label>
+          <select
+            value={statusFilter}
+            onChange={e =>
+              onStatusChange(e.target.value as ReportsStatusFilter)
+            }
+            className={selectCls}
+          >
+            <option value=''>{copy.statusAll}</option>
+            <option value='initiated'>{copy.statuses.initiated}</option>
+            <option value='in-progress'>{copy.statuses['in-progress']}</option>
+            <option value='waiting-for-approval'>
+              {copy.statuses['waiting-for-approval']}
+            </option>
+            <option value='approved'>{copy.statuses.approved}</option>
+            <option value='rejected'>{copy.statuses.rejected}</option>
+            <option value='running'>{copy.statuses.running}</option>
+            <option value='cancelled'>{copy.statuses.cancelled}</option>
+            <option value='cancelled-by-admin'>
+              {copy.statuses['cancelled-by-admin']}
+            </option>
+            <option value='expired'>{copy.statuses.expired}</option>
+            <option value='executed'>{copy.statuses.executed}</option>
           </select>
         </div>
 

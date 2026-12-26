@@ -542,10 +542,6 @@ const CampaignReportDetails: React.FC<Props> = ({
             value={formatNumberValue(metrics.data?.action_count)}
           />
           <ReportField
-            label={t.eligibleDelivered}
-            value={formatNumberValue(metrics.data?.eligible_delivered_count)}
-          />
-          <ReportField
             label={t.clickRate}
             value={formatPercentValue(campaign.click_rate)}
           />

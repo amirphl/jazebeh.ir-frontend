@@ -1,53 +1,59 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import apiService from '../../../services/api';
-import {
-  ListDepositReceiptsResponse,
-  DepositReceiptItem,
-} from '../../../types/payments';
+import { DepositReceiptItem, ListDepositReceiptsResponse } from '../../../types/payments';
 
-export const useDepositReceipts = (
-  accessToken?: string | null,
-  lang?: string
-) => {
+export const useDepositReceipts = (accessToken?: string | null, lang?: string) => {
   const [items, setItems] = useState<DepositReceiptItem[]>([]);
+  const [pagination, setPagination] = useState<ListDepositReceiptsResponse['pagination']>();
+  const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const initialRef = useRef(false);
-  const isFetchingRef = useRef(false);
+  const requestId = useRef(0);
+  const fetchingMore = useRef(false);
 
-  const fetchReceipts = useCallback(
-    async (overrideLang?: string) => {
-      if (!accessToken) return;
-      if (isFetchingRef.current) return;
-      isFetchingRef.current = true;
-      setLoading(true);
-      setError(null);
-      apiService.setAccessToken(accessToken);
-      try {
-        const resp = await apiService.listDepositReceipts(overrideLang || lang);
-        if (resp.success && resp.data) {
-          const data = resp.data as ListDepositReceiptsResponse;
-          setItems(data.items || []);
-        } else {
-          setError(resp.message || 'Failed to load deposit receipts');
-        }
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Network error');
-      } finally {
+  const fetchPage = useCallback(async (page: number, append: boolean, overrideLang?: string) => {
+    if (!accessToken || (append && fetchingMore.current)) return;
+    const id = ++requestId.current;
+    fetchingMore.current = append;
+    setLoading(!append);
+    setLoadingMore(append);
+    setError(null);
+    if (!append) {
+      setItems([]);
+      setPagination(undefined);
+    }
+    apiService.setAccessToken(accessToken);
+    try {
+      const response = await apiService.listDepositReceipts(overrideLang || lang, page, pageSize);
+      if (id !== requestId.current) return;
+      if (!response.success || !response.data) throw new Error(response.message || 'Failed to load deposit receipts');
+      const data = response.data;
+      setItems(current => append ? [...current, ...(data.items || [])] : (data.items || []));
+      setPagination(data.pagination);
+    } catch (e) {
+      if (id === requestId.current) setError(e instanceof Error ? e.message : 'Network error');
+    } finally {
+      if (id === requestId.current) {
+        fetchingMore.current = false;
         setLoading(false);
-        isFetchingRef.current = false;
+        setLoadingMore(false);
       }
-    },
-    [accessToken, lang]
-  );
+    }
+  }, [accessToken, lang, pageSize]);
 
   useEffect(() => {
-    if (!accessToken || initialRef.current) return;
-    initialRef.current = true;
-    fetchReceipts();
-  }, [accessToken, fetchReceipts]);
+    if (accessToken) void fetchPage(1, false);
+    else { setItems([]); setPagination(undefined); setLoading(false); setLoadingMore(false); }
+    return () => { requestId.current++; fetchingMore.current = false; };
+  }, [accessToken, fetchPage]);
 
-  return { items, loading, error, refresh: fetchReceipts };
+  const refresh = useCallback((overrideLang?: string) => fetchPage(1, false, overrideLang), [fetchPage]);
+  const hasMore = !!pagination && pagination.page < pagination.total_pages;
+  const loadNextPage = useCallback(() => {
+    if (hasMore && pagination) return fetchPage(pagination.page + 1, true);
+  }, [fetchPage, hasMore, pagination]);
+  return { items, loading, loadingMore, error, refresh, pagination, pageSize, setPageSize, hasMore, loadNextPage };
 };
 
 export type UseDepositReceiptsReturn = ReturnType<typeof useDepositReceipts>;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../../hooks/useAuth';
 import { useLanguage } from '../../../hooks/useLanguage';
 import apiService from '../../../services/api';
@@ -6,23 +6,10 @@ import { getApiErrorMessage } from '../../../utils/errorHandler';
 import { BundleListItem } from '../../../types/bundle';
 import bundlesApi from '../api';
 import { BundlesCopy } from '../translations';
-import { getBundleTargetCustomerName } from '../utils';
 
 interface UseBundlesOptions {
   copy: BundlesCopy;
 }
-
-const buildCustomerOptions = (bundles: BundleListItem[]): string[] => {
-  const seen = new Map<string, string>();
-  bundles.forEach(bundle => {
-    const name = getBundleTargetCustomerName(bundle);
-    const key = name.toLowerCase();
-    if (name && !seen.has(key)) {
-      seen.set(key, name);
-    }
-  });
-  return Array.from(seen.values());
-};
 
 export const useBundles = ({ copy }: UseBundlesOptions) => {
   const { accessToken } = useAuth();
@@ -35,6 +22,9 @@ export const useBundles = ({ copy }: UseBundlesOptions) => {
   const [titleFilter, setTitleFilter] = useState('');
   const [debouncedTitleFilter, setDebouncedTitleFilter] = useState('');
   const [customerFilter, setCustomerFilter] = useState('');
+  const [debouncedCustomerFilter, setDebouncedCustomerFilter] = useState('');
+  const [totalItems, setTotalItems] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const requestIdRef = useRef(0);
   const requestAbortRef = useRef<AbortController | null>(null);
 
@@ -54,28 +44,30 @@ export const useBundles = ({ copy }: UseBundlesOptions) => {
     setItems([]);
     try {
       apiService.setAccessToken(accessToken);
-      // Customer filtering is unavailable on the API. Collect every page
-      // before filtering so options, totals and pagination share one dataset.
-      const bundles = new Map<number, BundleListItem>();
-      let nextPage = 1;
-      let totalPages = 1;
-      do {
-        const response = await bundlesApi.list(
-          { page: nextPage, limit: 100 },
-          controller.signal
+      const response = await bundlesApi.list(
+        {
+          page,
+          limit,
+          title: debouncedTitleFilter.trim() || undefined,
+          target_customer_name: debouncedCustomerFilter.trim() || undefined,
+        },
+        controller.signal
+      );
+      if (requestId !== requestIdRef.current) return;
+      if (!response.success || !response.data) {
+        throw new Error(
+          getApiErrorMessage(response, language, copy.messages.listLoadFailed)
         );
-        if (requestId !== requestIdRef.current) return;
-        if (!response.success || !response.data) {
-          throw new Error(
-            getApiErrorMessage(response, language, copy.messages.listLoadFailed)
-          );
-        }
-        for (const item of response.data.items || [])
-          bundles.set(item.id, item);
-        totalPages = Math.max(response.data.pagination.total_pages || 1, 1);
-        nextPage += 1;
-      } while (nextPage <= totalPages);
-      setItems(Array.from(bundles.values()));
+      }
+      const pagination = response.data.pagination;
+      const pages = Math.max(pagination.total_pages || 1, 1);
+      if (page > pages) {
+        setPage(pages);
+        return;
+      }
+      setItems(response.data.items || []);
+      setTotalItems(pagination.total_items ?? pagination.total ?? 0);
+      setTotalPages(pages);
     } catch (err) {
       if (requestId !== requestIdRef.current) return;
       setItems([]);
@@ -85,15 +77,35 @@ export const useBundles = ({ copy }: UseBundlesOptions) => {
     } finally {
       if (requestId === requestIdRef.current) setLoading(false);
     }
-  }, [accessToken, copy.messages.listLoadFailed, language]);
+  }, [
+    accessToken,
+    copy.messages.listLoadFailed,
+    language,
+    page,
+    limit,
+    debouncedTitleFilter,
+    debouncedCustomerFilter,
+  ]);
 
   useEffect(() => {
+    if (
+      titleFilter === debouncedTitleFilter &&
+      customerFilter === debouncedCustomerFilter
+    )
+      return;
     const timeoutId = window.setTimeout(() => {
       setDebouncedTitleFilter(titleFilter);
+      setDebouncedCustomerFilter(customerFilter);
+      setPage(1);
     }, 400);
 
     return () => window.clearTimeout(timeoutId);
-  }, [titleFilter]);
+  }, [
+    titleFilter,
+    customerFilter,
+    debouncedTitleFilter,
+    debouncedCustomerFilter,
+  ]);
 
   useEffect(() => {
     void fetchBundles();
@@ -103,41 +115,22 @@ export const useBundles = ({ copy }: UseBundlesOptions) => {
     };
   }, [fetchBundles]);
 
-  const filteredItems = useMemo(() => {
-    const customer = customerFilter.trim().toLowerCase();
-    const title = debouncedTitleFilter.trim().toLowerCase();
-    return items.filter(
-      bundle =>
-        (!customer ||
-          getBundleTargetCustomerName(bundle).toLowerCase() === customer) &&
-        (!title || bundle.title.toLowerCase().includes(title))
-    );
-  }, [customerFilter, debouncedTitleFilter, items]);
-  const customerOptions = useMemo(() => buildCustomerOptions(items), [items]);
-
   const clearFilters = useCallback(() => {
     setTitleFilter('');
     setCustomerFilter('');
+    setDebouncedTitleFilter('');
+    setDebouncedCustomerFilter('');
     setPage(1);
   }, []);
 
-  const totalItems = filteredItems.length;
-  const totalPages = Math.max(Math.ceil(totalItems / limit), 1);
-  const currentPage = Math.min(page, totalPages);
-  const pageItems = filteredItems.slice(
-    (currentPage - 1) * limit,
-    currentPage * limit
-  );
-
   return {
-    items: pageItems,
+    items,
     loading,
     error,
-    page: currentPage,
+    page,
     limit,
     titleFilter,
     customerFilter,
-    customerOptions,
     totalItems,
     totalPages,
     setPage,

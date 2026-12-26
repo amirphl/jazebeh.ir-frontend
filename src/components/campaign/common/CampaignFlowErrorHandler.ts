@@ -1,5 +1,6 @@
 import { ApiResponse } from '../../../services/api';
 import { campaignFlowErrorI18n } from './campaignFlowErrorTranslations';
+import { getErrorMessage } from '../../../utils/errorHandler';
 
 type SupportedLanguage = 'en' | 'fa';
 
@@ -13,6 +14,15 @@ export const handleCampaignFlowError = (
   const copy = campaignFlowErrorI18n[language] || campaignFlowErrorI18n.en;
   const rawCode = response?.error?.code || response?.message || '';
   const normalizedCode = normalizeErrorCode(rawCode);
+
+  if (
+    response?.error?.code &&
+    ['LINE_NUMBER_NOT_ASSIGNED', 'LINE_NUMBER_UNAVAILABLE'].includes(
+      normalizedCode
+    )
+  ) {
+    return getErrorMessage(normalizedCode, language);
+  }
 
   if (normalizedCode && copy.errorCodes[normalizedCode]) {
     return copy.errorCodes[normalizedCode];

@@ -4,7 +4,6 @@ import { useToast } from '../../../hooks/useToast';
 
 type LineNumberOption = { value: string; label: string; priceFactor?: number };
 
-const activeLineNumbersCache = new Map<string, LineNumberOption[]>();
 const activeLineNumbersFetchInFlight = new Map<
   string,
   Promise<LineNumberOption[]>
@@ -16,12 +15,23 @@ export const useLineNumbers = (accessToken: string | null) => {
   >([]);
   const [isLoading, setIsLoading] = useState(Boolean(accessToken));
   const [error, setError] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
   const { showToast } = useToast();
   const showToastRef = useRef(showToast);
 
   useEffect(() => {
     showToastRef.current = showToast;
   }, [showToast]);
+
+  useEffect(() => {
+    const refresh = () => {
+      if (accessToken) activeLineNumbersFetchInFlight.delete(accessToken);
+      setRevision(value => value + 1);
+    };
+    window.addEventListener('customer-line-access-changed', refresh);
+    return () =>
+      window.removeEventListener('customer-line-access-changed', refresh);
+  }, [accessToken]);
 
   useEffect(() => {
     if (!accessToken) {
@@ -34,16 +44,7 @@ export const useLineNumbers = (accessToken: string | null) => {
     apiService.setAccessToken(accessToken);
     let isActive = true;
 
-    const cached = activeLineNumbersCache.get(accessToken);
-    if (cached) {
-      setLineNumberOptions(cached);
-      setIsLoading(false);
-      setError(null);
-      return () => {
-        isActive = false;
-      };
-    }
-
+    setLineNumberOptions([]);
     setIsLoading(true);
     setError(null);
     let request = activeLineNumbersFetchInFlight.get(accessToken);
@@ -57,23 +58,20 @@ export const useLineNumbers = (accessToken: string | null) => {
           line_number: string;
           price_factor?: number;
         }>;
-        return items
-          .map(item => ({
-            value: item.line_number,
-            label: item.line_number,
-            priceFactor:
-              typeof item.price_factor === 'number'
-                ? item.price_factor
-                : undefined,
-          }))
-          .sort((a, b) => a.label.localeCompare(b.label));
+        return items.map(item => ({
+          value: item.line_number,
+          label: item.line_number,
+          priceFactor:
+            typeof item.price_factor === 'number'
+              ? item.price_factor
+              : undefined,
+        }));
       })();
       activeLineNumbersFetchInFlight.set(accessToken, request);
     }
 
     request
       .then(options => {
-        activeLineNumbersCache.set(accessToken, options);
         if (!isActive) return;
         setLineNumberOptions(options);
         setError(null);
@@ -96,7 +94,7 @@ export const useLineNumbers = (accessToken: string | null) => {
     return () => {
       isActive = false;
     };
-  }, [accessToken]);
+  }, [accessToken, revision]);
 
   return { lineNumberOptions, isLoading, error };
 };

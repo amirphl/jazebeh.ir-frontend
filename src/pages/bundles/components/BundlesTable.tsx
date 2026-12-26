@@ -7,6 +7,7 @@ import {
   formatBundleRate,
   formatBundleNumber,
   getBundleClickRate,
+  getWholeBundleActionRate,
   getBundleCustomerName,
   getBundleTotalCampaigns,
   getBundleSentCount,
@@ -183,6 +184,18 @@ const BundlesTable: React.FC<BundlesTableProps> = ({
       cellClassName: 'text-xs font-semibold text-primary-700',
     },
     {
+      key: 'averageActionRate',
+      header: copy.table.averageActionRate,
+      className: isAgency ? 'w-[10%]' : 'w-[12%]',
+      render: (bundle: BundleListItem) =>
+        formatBundleRate(
+          getWholeBundleActionRate(bundle.statistics?.action_summary),
+          locale,
+          '—'
+        ),
+      cellClassName: 'text-xs font-semibold text-primary-700',
+    },
+    {
       key: 'actions',
       header: copy.table.actions,
       className: isAgency ? 'w-[22%]' : 'w-[23%]',
@@ -224,6 +237,17 @@ const BundlesTable: React.FC<BundlesTableProps> = ({
           getBundleClickRate(bundle),
           locale,
           copy.states.noClickRate
+        ),
+      valueClassName: 'font-semibold text-primary-700',
+    },
+    {
+      key: 'averageActionRate',
+      label: copy.table.averageActionRate,
+      value: (bundle: BundleListItem) =>
+        formatBundleRate(
+          getWholeBundleActionRate(bundle.statistics?.action_summary),
+          locale,
+          '—'
         ),
       valueClassName: 'font-semibold text-primary-700',
     },

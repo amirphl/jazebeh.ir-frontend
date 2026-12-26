@@ -78,9 +78,12 @@ export type AdminLoginResponse =
   AdminLoginInitResponse | AdminLoginVerifyOTPResponse;
 
 // Line Numbers
+export type SMSProvider = 'payamsms' | 'candoo' | 'persiafava';
+
 export interface AdminCreateLineNumberRequest {
   name?: string | null;
   line_number: string;
+  provider: SMSProvider;
   price_factor: number;
   priority?: number | null;
   is_active?: boolean | null;
@@ -91,6 +94,7 @@ export interface AdminLineNumberDTO {
   uuid: string;
   name?: string | null;
   line_number: string;
+  provider: SMSProvider;
   price_factor: number;
   priority?: number | null;
   is_active: boolean | null;
@@ -144,6 +148,7 @@ export interface AdminListCampaignsFilter {
   end_date?: string; // RFC3339 string
   page?: number;
   limit?: number;
+  orderby?: string; // e.g., "schedule_time_desc"
 }
 
 export interface AdminGetCampaignResponse {
@@ -185,7 +190,8 @@ export interface AdminGetCampaignResponse {
   customer_full_name?: string | null;
   agency_full_name?: string | null;
   target_audience_excel_file_uuid?: string | null;
-  audience_targeting_method?: import('./campaign').AudienceTargetingMethod | string | null;
+  audience_targeting_method?:
+    import('./campaign').AudienceTargetingMethod | string | null;
   audience_grades?: import('./campaign').AudienceGrade[];
   platform_settings_name?: string | null;
   bundle_id?: number | null;
@@ -222,7 +228,15 @@ export interface AdminCampaignReviewDetail {
     points: number;
   }>;
   preparation_diagnostics: Array<{ code: string; message: string }>;
-  algorithmic?: { decision?: string; explanation?: string; rule_contributions?: Array<{ rule_code: string; decision: string; explanation?: string }> };
+  algorithmic?: {
+    decision?: string;
+    explanation?: string;
+    rule_contributions?: Array<{
+      rule_code: string;
+      decision: string;
+      explanation?: string;
+    }>;
+  };
   ai?: { decision?: string; explanation?: string };
 }
 

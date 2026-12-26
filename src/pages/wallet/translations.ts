@@ -112,6 +112,7 @@ export interface WalletInvoicePreviewTranslations {
 export interface WalletTranslations {
   title: string;
   comingSoon: string;
+  close: string;
   backToDashboard: string;
   currency: string;
   currentBalance: string;
@@ -153,6 +154,7 @@ export interface WalletTranslations {
   depositColumnDelete: string;
   depositColumnProforma: string;
   depositColumnRejection: string;
+  depositColumnNote: string;
   depositColumnLang: string;
   depositColumnPreview: string;
   depositRejectionReasons: Record<string, string>;
@@ -206,6 +208,7 @@ export const walletTranslations: Record<'en' | 'fa', WalletTranslations> = {
   en: {
     title: 'Wallet & Charge',
     comingSoon: 'Coming Soon',
+    close: 'Close',
     backToDashboard: 'Back to Dashboard',
     currency: 'Toman',
     currentBalance: 'Current Balance',
@@ -250,6 +253,7 @@ export const walletTranslations: Record<'en' | 'fa', WalletTranslations> = {
     depositColumnDelete: 'Delete',
     depositColumnProforma: 'Proforma',
     depositColumnRejection: 'Note',
+    depositColumnNote: 'Attached note',
     depositColumnLang: 'Lang',
     depositColumnPreview: 'Preview',
     depositRejectionReasons: {
@@ -439,6 +443,7 @@ export const walletTranslations: Record<'en' | 'fa', WalletTranslations> = {
   fa: {
     title: 'مدیریت مالی',
     comingSoon: 'به زودی',
+    close: 'بستن',
     backToDashboard: 'بازگشت به پیشخوان',
     currency: 'تومان',
     currentBalance: 'موجودی فعلی',
@@ -483,6 +488,7 @@ export const walletTranslations: Record<'en' | 'fa', WalletTranslations> = {
     depositColumnDelete: 'حذف',
     depositColumnProforma: 'پیش‌فاکتور',
     depositColumnRejection: 'پیام ادمین',
+    depositColumnNote: 'یادداشت',
     depositColumnLang: 'زبان',
     depositColumnPreview: 'پیش‌نمایش',
     depositRejectionReasons: {

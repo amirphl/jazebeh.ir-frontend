@@ -23,6 +23,7 @@ export interface AdminLineNumbersCopy {
     title: string;
     row: string;
     lineNumber: string;
+    provider: string;
     priority: string;
     priceFactor: string;
     active: string;
@@ -45,6 +46,7 @@ export interface AdminLineNumbersCopy {
     fields: {
       name: string;
       lineNumber: string;
+      provider: string;
       priceFactor: string;
       priority: string;
       active: string;
@@ -56,6 +58,7 @@ export interface AdminLineNumbersCopy {
     fields: {
       name: string;
       lineNumber: string;
+      provider: string;
       priceFactor: string;
       priority: string;
       active: string;
@@ -119,6 +122,7 @@ const en: AdminLineNumbersCopy = {
     title: 'Line Numbers',
     row: '#',
     lineNumber: 'Line Number',
+    provider: 'Provider',
     priority: 'Priority',
     priceFactor: 'Price Factor',
     active: 'Active',
@@ -141,6 +145,7 @@ const en: AdminLineNumbersCopy = {
     fields: {
       name: 'Name (optional)',
       lineNumber: 'Line Number',
+      provider: 'Provider',
       priceFactor: 'Price Factor',
       priority: 'Priority (optional)',
       active: 'Active',
@@ -152,6 +157,7 @@ const en: AdminLineNumbersCopy = {
     fields: {
       name: 'Name',
       lineNumber: 'Line Number',
+      provider: 'Provider',
       priceFactor: 'Price Factor',
       priority: 'Priority',
       active: 'Active',
@@ -216,6 +222,7 @@ const fa: AdminLineNumbersCopy = {
     title: 'فهرست سرشماره‌ها',
     row: '#',
     lineNumber: 'سرشماره',
+    provider: 'ارائه‌دهنده',
     priority: 'اولویت',
     priceFactor: 'ضریب قیمت',
     active: 'فعال',
@@ -238,6 +245,7 @@ const fa: AdminLineNumbersCopy = {
     fields: {
       name: 'نام (اختیاری)',
       lineNumber: 'سرشماره',
+      provider: 'ارائه‌دهنده',
       priceFactor: 'ضریب قیمت',
       priority: 'اولویت (اختیاری)',
       active: 'فعال',
@@ -249,6 +257,7 @@ const fa: AdminLineNumbersCopy = {
     fields: {
       name: 'نام',
       lineNumber: 'سرشماره',
+      provider: 'ارائه‌دهنده',
       priceFactor: 'ضریب قیمت',
       priority: 'اولویت',
       active: 'فعال',

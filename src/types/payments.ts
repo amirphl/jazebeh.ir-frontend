@@ -9,6 +9,9 @@ export interface TransactionHistoryItem {
   operation: string;
   source: string;
   deposit_method?: string | null;
+  receipt_method?: boolean;
+  note?: string | null;
+  receipt_uuid?: string | null;
   datetime: string; // ISO string from backend
   external_ref?: string | null;
   customer_invoice_uuid?: string | null;
@@ -68,6 +71,9 @@ export interface DepositReceiptItem {
   status: string;
   status_reason?: string;
   note?: string | null;
+  transaction_uuid?: string | null;
+  transaction_invoice_id?: number | null;
+  customer_invoice_uuid?: string | null;
   rejection_note?: string | null;
   lang: string;
   file_name: string;
@@ -132,6 +138,9 @@ export interface AdminTransactionItem {
   operation: string;
   source: string;
   deposit_method?: string | null;
+  receipt_method?: boolean;
+  note?: string | null;
+  receipt_uuid?: string | null;
   datetime: string;
   external_ref?: string | null;
   customer_invoice_uuid?: string | null;

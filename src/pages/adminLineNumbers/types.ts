@@ -1,11 +1,13 @@
 import {
   AdminCreateLineNumberRequest,
   AdminLineNumberDTO,
+  SMSProvider,
 } from '../../types/admin';
 
 export interface AdminLineNumberFormValues {
   name: string;
   lineNumber: string;
+  provider: SMSProvider;
   priceFactor: string;
   priority: string;
   isActive: boolean;

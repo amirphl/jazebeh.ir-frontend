@@ -14,11 +14,13 @@ import {
   DepositReceiptItem,
 } from '../../../types/payments';
 import ConfirmationModal from '../../../components/ConfirmationModal';
-import { formatAdminPaymentsDateTime } from '../utils';
+import { formatAdminPaymentsDateTime, formatAdminPaymentsRial } from '../utils';
 
 interface AdminDepositReceiptsSectionProps {
   onReceiptStatusUpdated?: () => void;
 }
+
+const beforeTaxAmount = (amount: number) => Math.round(amount / 1.1);
 
 const AdminDepositReceiptsSection: React.FC<
   AdminDepositReceiptsSectionProps
@@ -236,7 +238,7 @@ const AdminDepositReceiptsSection: React.FC<
               <div>
                 <dt className='font-medium'>{copy.receipts.table.amount}</dt>
                 <dd>
-                  {item.amount.toLocaleString()} {item.currency}
+                  {formatAdminPaymentsRial(beforeTaxAmount(item.amount), language)}
                 </dd>
               </div>
               <div>
@@ -345,7 +347,7 @@ const AdminDepositReceiptsSection: React.FC<
               {/* <th className='px-3 py-2'>{copy.receipts.table.lang}</th> */}
               <th className='px-3 py-2'>{copy.receipts.table.created}</th>
               <th className='px-3 py-2'>{copy.receipts.table.preview}</th>
-              <th className='px-3 py-2 min-w-[200px]'>
+              <th className='w-32 px-3 py-2'>
                 {copy.receipts.table.note}
               </th>
               <th className='px-3 py-2'>{copy.receipts.table.download}</th>
@@ -358,7 +360,7 @@ const AdminDepositReceiptsSection: React.FC<
               <tr key={item.uuid} className='bg-white'>
                 <td className='px-3 py-2'>{renderCustomerFullName(item)}</td>
                 <td className='px-3 py-2'>
-                  {item.amount.toLocaleString()} {item.currency}
+                  {formatAdminPaymentsRial(beforeTaxAmount(item.amount), language)}
                 </td>
                 <td className='px-3 py-2 capitalize'>{item.status}</td>
                 <td className='px-3 py-2'>
@@ -379,7 +381,7 @@ const AdminDepositReceiptsSection: React.FC<
                     <span className='text-gray-400'>-</span>
                   )}
                 </td>
-                <td className='px-3 py-2 min-w-[200px] max-w-xs whitespace-pre-wrap break-words'>
+                <td className='w-32 max-w-[8rem] px-3 py-2 whitespace-pre-wrap break-words'>
                   {renderNote(item.note)}
                 </td>
                 <td className='px-3 py-2'>

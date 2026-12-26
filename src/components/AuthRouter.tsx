@@ -15,6 +15,7 @@ import CustomerManagementPage from '../pages/CustomerManagementPage';
 import AdminLoginPage from '../pages/AdminLoginPage';
 import AdminSardisPage from '../pages/AdminSardisPage';
 import AdminLineNumbersPage from '../pages/AdminLineNumbersPage';
+import AdminLineAssignmentsPage from '../pages/AdminLineAssignmentsPage';
 import AdminCampaignsPage from '../pages/AdminCampaignsPage';
 import ContactUsPage from '../pages/ContactUsPage';
 import { useAuth } from '../hooks/useAuth';
@@ -56,6 +57,7 @@ type PageType =
   | 'admin-login'
   | 'admin-sardis'
   | 'admin-line-numbers'
+  | 'admin-line-assignments'
   | 'admin-campaigns'
   | 'admin-customers'
   | 'support'
@@ -69,6 +71,7 @@ type PageType =
 const ADMIN_PROTECTED_PAGES: PageType[] = [
   'admin-sardis',
   'admin-line-numbers',
+  'admin-line-assignments',
   'admin-campaigns',
   'admin-customers',
   'admin-tickets',
@@ -331,6 +334,9 @@ const AuthRouter: React.FC = () => {
 
     case 'admin-line-numbers':
       return <AdminLineNumbersPage />;
+
+    case 'admin-line-assignments':
+      return <AdminLineAssignmentsPage />;
 
     case 'admin-campaigns':
       return <AdminCampaignsPage />;

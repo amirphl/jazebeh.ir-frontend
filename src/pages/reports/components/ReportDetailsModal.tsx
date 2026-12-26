@@ -369,25 +369,6 @@ const ReportDetailsModal: React.FC<ReportDetailsModalProps> = ({
         </ReportFieldGrid>
       </ReportSection>
 
-      <ReportSection title={copy.modal.actionAtr}>
-        <ReportFieldGrid>
-          <ReportField
-            label={copy.modal.actionCount}
-            value={formatNumberValue(campaignActionMetric?.action_count)}
-          />
-          <ReportField
-            label={copy.modal.eligibleDelivered}
-            value={formatNumberValue(
-              campaignActionMetric?.eligible_delivered_count
-            )}
-          />
-          <ReportField
-            label={copy.modal.campaignAtr}
-            value={formatPercentValue(campaignActionMetric?.campaign_atr)}
-          />
-        </ReportFieldGrid>
-      </ReportSection>
-
       <ReportSection title={copy.modal.segmentationSection}>
         <ReportFieldGrid>
           <ReportField
@@ -597,6 +578,14 @@ const ReportDetailsModal: React.FC<ReportDetailsModalProps> = ({
           <ReportField
             label={copy.modal.clickRate}
             value={formatPercentValue(campaign.click_rate)}
+          />
+          <ReportField
+            label={copy.modal.actionCount}
+            value={formatNumberValue(campaignActionMetric?.action_count)}
+          />
+          <ReportField
+            label={copy.modal.campaignAtr}
+            value={formatPercentValue(campaignActionMetric?.campaign_atr)}
           />
         </ReportFieldGrid>
         {campaign.audience_targeting_method === 'smart_targeting' ? (

@@ -8,6 +8,13 @@ import type { MockedFunction } from 'jest-mock';
 import { createCampaignCreationDraft } from '../utils/campaignCreationDraft';
 
 jest.mock('../hooks/useCampaign');
+jest.mock('../components/campaign/content/useLineNumbers', () => ({
+  useLineNumbers: () => ({
+    lineNumberOptions: ['123', '111'].map(value => ({ value, label: value })),
+    isLoading: false,
+    error: null,
+  }),
+}));
 jest.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ accessToken: 'token', user: null }),
 }));

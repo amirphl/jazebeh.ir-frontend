@@ -188,32 +188,6 @@ const LevelStep: React.FC<{
     error: lineNumbersError,
   } = useLineNumbers(platform === 'sms' ? accessToken : null);
 
-  useEffect(() => {
-    const selectedLineNumber = campaignData.content.lineNumber;
-    if (
-      platform !== 'sms' ||
-      !accessToken ||
-      isLoadingLineNumbers ||
-      lineNumbersError ||
-      !selectedLineNumber
-    ) {
-      return;
-    }
-    if (
-      !lineNumberOptions.some(option => option.value === selectedLineNumber)
-    ) {
-      updateContent({ lineNumber: '' });
-    }
-  }, [
-    campaignData.content.lineNumber,
-    accessToken,
-    isLoadingLineNumbers,
-    lineNumberOptions,
-    lineNumbersError,
-    platform,
-    updateContent,
-  ]);
-
   const [level1, setLevel1] = useState<string>(
     campaignData.segment.level1 || ''
   );
@@ -1517,6 +1491,9 @@ const LevelStep: React.FC<{
               placeholder={contentI18n[language].lineNumberPlaceholder}
               helpText={''}
               priceFactorLabel={contentI18n[language].linePriceFactor}
+              loadingText={contentI18n[language].lineLoading}
+              emptyText={contentI18n[language].lineEmpty}
+              unavailableText={contentI18n[language].lineUnavailable}
             />
           </div>
         )}

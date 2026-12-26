@@ -3,6 +3,7 @@ import { ChevronLeft, Check } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useLanguage } from '../hooks/useLanguage';
 import { useAuth } from '../hooks/useAuth';
+import { useLineNumbers } from '../components/campaign/content/useLineNumbers';
 import { useCampaign } from '../hooks/useCampaign';
 import { useNavigation } from '../contexts/NavigationContext';
 import { useToast } from '../hooks/useToast';
@@ -71,6 +72,11 @@ const CampaignCreationPage: React.FC = () => {
   const { t } = useTranslation();
   const { isRTL, language } = useLanguage();
   const { accessToken, user } = useAuth();
+  const {
+    lineNumberOptions,
+    isLoading: linesLoading,
+    error: linesError,
+  } = useLineNumbers(accessToken);
   const budgetCopy =
     budgetI18n[language as keyof typeof budgetI18n] || budgetI18n.en;
   const contentCopy =
@@ -301,6 +307,24 @@ const CampaignCreationPage: React.FC = () => {
     )
       return;
     if (advancingRef.current) return;
+    if (
+      campaignData.segment.platform === 'sms' &&
+      (linesLoading ||
+        linesError ||
+        !lineNumberOptions.some(
+          option => option.value === campaignData.content.lineNumber
+        ))
+    ) {
+      showError(
+        linesLoading
+          ? contentCopy.lineLoading
+          : linesError ||
+              (lineNumberOptions.length
+                ? contentCopy.lineUnavailable
+                : contentCopy.lineEmpty)
+      );
+      return;
+    }
     const liveContentValidation =
       currentStep >= 2
         ? validateCampaignContent(

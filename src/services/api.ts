@@ -433,6 +433,15 @@ class ApiService {
           response.status,
           this.getStatusErrorCode(response.status)
         );
+        // TODO: this doesnt seem the right place to dispatch this event, but we need to do it somewhere central and relevant to the line numbers
+        if (
+          typeof window !== 'undefined' &&
+          ['LINE_NUMBER_NOT_ASSIGNED', 'LINE_NUMBER_UNAVAILABLE'].includes(
+            normalized.code
+          )
+        ) {
+          window.dispatchEvent(new Event('customer-line-access-changed'));
+        }
         return this.createErrorResponse(
           normalized.code,
           normalized.message,
@@ -949,6 +958,9 @@ class ApiService {
     query.set('page', String(params.page));
     query.set('limit', String(params.limit));
     if (params.title) query.set('title', params.title);
+    if (params.target_customer_name) {
+      query.set('target_customer_name', params.target_customer_name);
+    }
     if (params.target_audience_persona) {
       query.set('target_audience_persona', params.target_audience_persona);
     }
@@ -1342,7 +1354,10 @@ class ApiService {
       );
     }
     if (params.min_test_phase_avg_ctr !== undefined) {
-      query.set('min_test_phase_avg_ctr', String(params.min_test_phase_avg_ctr));
+      query.set(
+        'min_test_phase_avg_ctr',
+        String(params.min_test_phase_avg_ctr)
+      );
     }
     if (params.min_overall_avg_ctr !== undefined) {
       query.set('min_overall_avg_ctr', String(params.min_overall_avg_ctr));
@@ -1940,9 +1955,13 @@ class ApiService {
   }
 
   async listDepositReceipts(
-    lang?: string
+    lang?: string,
+    page = 1,
+    pageSize = 10
   ): Promise<ApiResponse<ListDepositReceiptsResponse>> {
-    const query = lang ? `?lang=${encodeURIComponent(lang)}` : '';
+    const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) });
+    if (lang) params.set('lang', lang);
+    const query = `?${params.toString()}`;
     return this.request<ListDepositReceiptsResponse>(
       `/payments/deposit-receipts${query}`,
       {

@@ -365,7 +365,7 @@ const en: AdminPaymentsCopy = {
     refresh: 'Refresh',
     table: {
       customerFullName: 'Customer Name',
-      amount: 'Amount',
+      amount: 'Amount (Pre-tax)',
       status: 'Status',
       lang: 'Lang',
       created: 'Created',
@@ -404,7 +404,7 @@ const en: AdminPaymentsCopy = {
     table: {
       datetime: 'Date/Time',
       customerId: 'Customer Name',
-      amount: 'Amount',
+      amount: 'Amount (Pre-tax)',
       customerInfo: 'Customer Info',
       status: 'Status',
       operation: 'Operation',
@@ -656,7 +656,7 @@ const fa: AdminPaymentsCopy = {
     refresh: 'بروزرسانی',
     table: {
       customerFullName: 'نام مشتری',
-      amount: 'مبلغ',
+      amount: 'مبلغ (قبل از مالیات)',
       status: 'وضعیت',
       lang: 'زبان',
       created: 'تاریخ ثبت',
@@ -695,7 +695,7 @@ const fa: AdminPaymentsCopy = {
     table: {
       datetime: 'تاریخ/زمان',
       customerId: 'نام مشتری',
-      amount: 'مبلغ',
+      amount: 'مبلغ (قبل از مالیات)',
       customerInfo: 'اطلاعات مشتری',
       status: 'وضعیت',
       operation: 'عملیات',

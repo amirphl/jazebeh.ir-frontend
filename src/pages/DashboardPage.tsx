@@ -344,7 +344,7 @@ const DashboardPage: React.FC = () => {
         const res = await apiService.listCampaigns({
           page: 1,
           limit: 20,
-          orderby: 'newest',
+          orderby: 'schedule_time_desc',
         });
         if (!mounted) return;
         if (res.success && res.data) {

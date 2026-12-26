@@ -11,7 +11,10 @@ import { useAuth } from '../hooks/useAuth';
 import { useCampaign } from '../hooks/useCampaign';
 import { useNavigation } from '../contexts/NavigationContext';
 import { useLanguage } from '../hooks/useLanguage';
-import FiltersBar, { ReportsOrderBy } from './reports/components/FiltersBar';
+import FiltersBar, {
+  ReportsOrderBy,
+  ReportsStatusFilter,
+} from './reports/components/FiltersBar';
 import CampaignsTable from './reports/components/CampaignsTable';
 import ReportDetailsModal from './reports/components/ReportDetailsModal';
 import BulkHideActionBar from './reports/components/BulkHideActionBar';
@@ -25,6 +28,7 @@ import { useToast } from '../hooks/useToast';
 import { normalizeCampaignResponseToDraft } from '../utils/campaignCreationDraft';
 
 type CampaignPhaseFilter = ListSMSCampaignsParams['phase'] | '';
+type CampaignStatusFilter = ListSMSCampaignsParams['status'] | '';
 
 const isAudienceTargetingMethod = (
   value: unknown
@@ -44,7 +48,7 @@ const ReportsPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const limit = 10;
   const [hasMore, setHasMore] = useState(true);
-  const [orderBy, setOrderBy] = useState<ReportsOrderBy>('newest');
+  const [orderBy, setOrderBy] = useState<ReportsOrderBy>('schedule_time_desc');
 
   const [campaignTitleInput, setCampaignTitleInput] = useState('');
   const [campaignTitleFilter, setCampaignTitleFilter] = useState('');
@@ -52,6 +56,7 @@ const ReportsPage: React.FC = () => {
 
   const [bundleIdFilter, setBundleIdFilter] = useState<number | null>(null);
   const [phaseFilter, setPhaseFilter] = useState<CampaignPhaseFilter>('');
+  const [statusFilter, setStatusFilter] = useState<CampaignStatusFilter>('');
   const [platformFilter, setPlatformFilter] = useState<CampaignPlatform | ''>(
     ''
   );
@@ -66,6 +71,7 @@ const ReportsPage: React.FC = () => {
     bundleIdFilter,
     campaignTitleFilter,
     phaseFilter,
+    statusFilter,
     platformFilter,
     startDateFilter,
     endDateFilter,
@@ -129,6 +135,7 @@ const ReportsPage: React.FC = () => {
     campaignTitleFilter,
     bundleIdFilter,
     phaseFilter,
+    statusFilter,
     platformFilter,
     startDateFilter,
     endDateFilter,
@@ -138,10 +145,29 @@ const ReportsPage: React.FC = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const phaseParam = params.get('phase');
+    const statusParam = params.get('status') as ReportsStatusFilter | null;
     const bundleIdParam = params.get('bundleId');
 
     if (phaseParam === 'test' || phaseParam === 'execution') {
       setPhaseFilter(phaseParam);
+    }
+
+    if (
+      statusParam &&
+      [
+        'initiated',
+        'in-progress',
+        'waiting-for-approval',
+        'approved',
+        'rejected',
+        'running',
+        'cancelled',
+        'cancelled-by-admin',
+        'expired',
+        'executed',
+      ].includes(statusParam)
+    ) {
+      setStatusFilter(statusParam);
     }
 
     if (bundleIdParam) {
@@ -174,6 +200,7 @@ const ReportsPage: React.FC = () => {
       prev.campaignTitleFilter !== campaignTitleFilter ||
       prev.bundleIdFilter !== bundleIdFilter ||
       prev.phaseFilter !== phaseFilter ||
+      prev.statusFilter !== statusFilter ||
       prev.platformFilter !== platformFilter ||
       prev.startDateFilter !== startDateFilter ||
       prev.endDateFilter !== endDateFilter;
@@ -182,6 +209,7 @@ const ReportsPage: React.FC = () => {
       campaignTitleFilter,
       bundleIdFilter,
       phaseFilter,
+      statusFilter,
       platformFilter,
       startDateFilter,
       endDateFilter,
@@ -221,6 +249,7 @@ const ReportsPage: React.FC = () => {
         }
         if (bundleIdFilter) params.bundle_id = bundleIdFilter;
         if (phaseFilter) params.phase = phaseFilter;
+        if (statusFilter) params.status = statusFilter;
         if (platformFilter) params.platform = platformFilter;
         if (startDateFilter) params.start_date = startDateFilter;
         if (endDateFilter) params.end_date = endDateFilter;
@@ -277,6 +306,7 @@ const ReportsPage: React.FC = () => {
     campaignTitleFilter,
     bundleIdFilter,
     phaseFilter,
+    statusFilter,
     platformFilter,
     startDateFilter,
     endDateFilter,
@@ -293,6 +323,7 @@ const ReportsPage: React.FC = () => {
     campaignTitleFilter,
     bundleIdFilter,
     phaseFilter,
+    statusFilter,
     platformFilter,
     startDateFilter,
     endDateFilter,
@@ -554,6 +585,8 @@ const ReportsPage: React.FC = () => {
           onBundleIdChange={setBundleIdFilter}
           phaseFilter={phaseFilter}
           onPhaseChange={setPhaseFilter}
+          statusFilter={statusFilter}
+          onStatusChange={setStatusFilter}
           platformFilter={platformFilter}
           onPlatformChange={setPlatformFilter}
           startDate={startDateFilter}

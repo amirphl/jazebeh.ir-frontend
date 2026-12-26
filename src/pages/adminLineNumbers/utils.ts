@@ -8,6 +8,7 @@ import { AdminLineNumbersCopy } from './translations';
 export const createInitialLineNumberForm = (): AdminLineNumberFormValues => ({
   name: '',
   lineNumber: '',
+  provider: 'payamsms',
   priceFactor: '1',
   priority: '',
   isActive: true,
@@ -49,6 +50,7 @@ export const buildCreatePayload = (
   return {
     name: normalizedName ? normalizedName : undefined,
     line_number: values.lineNumber.trim(),
+    provider: values.provider,
     price_factor: Number(values.priceFactor),
     priority: normalizedPriority ? Number(normalizedPriority) : undefined,
     is_active: values.isActive,

@@ -69,6 +69,9 @@ const contentEn = {
   selectLineNumber: 'Select Line Number',
   lineNumberPlaceholder: 'Choose a line number for your campaign',
   linePriceFactor: 'Line price factor',
+  lineLoading: 'Loading line numbers...',
+  lineEmpty: 'No line is currently available. Please contact an administrator.',
+  lineUnavailable: 'This line is no longer available. Select a replacement',
 
   // Platform settings
   platformSettings: 'Platform Settings',
@@ -169,6 +172,9 @@ const contentFa = {
   selectLineNumber: 'انتخاب سرشماره',
   lineNumberPlaceholder: 'سرشماره مدنظر خود را انتخاب کنید',
   linePriceFactor: 'ضریب قیمت سرشماره',
+  lineLoading: 'در حال بارگذاری سرشماره‌ها...',
+  lineEmpty: 'در حال حاضر سرشماره‌ای در دسترس نیست. لطفاً با مدیر تماس بگیرید.',
+  lineUnavailable: 'این سرشماره دیگر در دسترس نیست. سرشماره دیگری انتخاب کنید',
 
   // Platform settings
   platformSettings: 'سرویس‌های فعال',

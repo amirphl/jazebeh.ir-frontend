@@ -1,4 +1,5 @@
 import { ApiResponse } from './api';
+
 import { getApiUrl } from '../config/environment';
 import {
   AdminCreateTransactionInvoiceRequest,
@@ -47,6 +48,28 @@ import {
   AdminShortLinkUploadJobDTO,
 } from '../types/admin';
 
+export interface AssignmentPair {
+  customer_id: number;
+  line_number_id: number;
+}
+export interface AssignmentResult extends AssignmentPair {
+  status: string;
+}
+export interface AssignmentItem extends AssignmentPair {
+  id: number;
+  line_number: string;
+  name?: string;
+  provider: string;
+  usage_type: string;
+  is_active: boolean | null;
+  created_at: string;
+}
+export interface AssignmentPage {
+  items: AssignmentItem[];
+  page: number;
+  page_size: number;
+  has_more: boolean;
+}
 const serializeTransactionInvoicePayload = (payload: object) =>
   JSON.stringify(payload).replace(
     /("invoice_number":)("[0-9]+")/,
@@ -500,6 +523,38 @@ class AdminApiService {
     );
   }
 
+  async listLineNumberAssignments(
+    params: URLSearchParams
+  ): Promise<ApiResponse<AssignmentPage>> {
+    return this.requestJson<AssignmentPage>(
+      `/admin/line-number-assignments?${params.toString()}`,
+      {
+        method: 'GET',
+        headers: this.getAdminAuthHeaders('none'),
+      }
+    );
+  }
+
+  async changeLineNumberAssignments(
+    method: 'POST' | 'DELETE',
+    items: AssignmentPair[]
+  ): Promise<ApiResponse<{ results: AssignmentResult[] }>> {
+    return this.requestJson('/admin/line-number-assignments', {
+      method,
+      headers: this.getAdminAuthHeaders(),
+      body: JSON.stringify({ items }),
+    });
+  }
+
+  async clearLineNumberAssignments(
+    customerId: number
+  ): Promise<ApiResponse<{ customer_id: number; removed_count: number }>> {
+    return this.requestJson(`/admin/line-number-assignments/${customerId}`, {
+      method: 'DELETE',
+      headers: this.getAdminAuthHeaders(),
+    });
+  }
+
   async createLineNumber(
     payload: AdminCreateLineNumberRequest
   ): Promise<ApiResponse<AdminLineNumberDTO>> {
@@ -558,6 +613,7 @@ class AdminApiService {
     if (filter.end_date) qs.set('end_date', filter.end_date);
     if (filter.page) qs.set('page', String(filter.page));
     if (filter.limit) qs.set('limit', String(filter.limit));
+    if (filter.orderby) qs.set('orderby', filter.orderby);
     const response = await this.requestJson<AdminListCampaignsResponse>(
       `/admin/campaigns${qs.toString() ? `?${qs.toString()}` : ''}`,
       {
