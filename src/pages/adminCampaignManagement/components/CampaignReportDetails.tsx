@@ -66,8 +66,8 @@ const CampaignReportDetails: React.FC<Props> = ({
       React.ComponentProps<typeof ReportSmartTargetingTagsTable>['loadTags']
     >
   >(
-    (_bundleId, params, signal) =>
-      adminApi.listBundleSmartTargetingTags(campaign.id, params, signal),
+    (params, signal) =>
+      adminApi.listCampaignTagPerformance(campaign.id, params, signal),
     [campaign.id]
   );
 
@@ -163,10 +163,7 @@ const CampaignReportDetails: React.FC<Props> = ({
 
   const targeting = campaign.audience_targeting_method;
   const activeSummary =
-    tagSummary?.campaignUuid === campaign.uuid &&
-    tagSummary.bundleId === campaign.bundle_id
-      ? tagSummary.summary
-      : null;
+    tagSummary?.campaignUuid === campaign.uuid ? tagSummary.summary : null;
   const targetingLabel =
     targeting === 'standard'
       ? t.segmentationMethodLevels
@@ -552,9 +549,8 @@ const CampaignReportDetails: React.FC<Props> = ({
         </ReportFieldGrid>
         {targeting === 'smart_targeting' && (
           <ReportSmartTargetingTagsTable
-            key={`${campaign.uuid}:${campaign.bundle_id ?? 'none'}`}
+            key={`${campaign.id}:${campaign.uuid}:${campaign.bundle_id ?? 'none'}`}
             campaignUuid={campaign.uuid}
-            bundleId={campaign.bundle_id}
             accessToken={adminApi.getAccessToken()}
             loadTags={loadAdminTags}
             onSelectionSummary={onTagSummary}

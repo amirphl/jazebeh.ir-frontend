@@ -131,6 +131,45 @@ describe('campaign creation API safety', () => {
     expect(selected.searchParams.get('capacity')).toBe('500');
   });
 
+  it('requests campaign tag performance with the customer token and campaign filters', async () => {
+    const fetchMock = jestGlobals.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ success: true, data: {} }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
+    );
+    await apiService.listCampaignTagPerformance(' campaign-uuid ', {
+      page: 2,
+      page_size: 20,
+      search: ' travel ',
+      capacity: 0,
+      min_bundle_persona_fit_score: 0,
+      min_campaign_ctr: 0.1,
+      min_campaign_atr: 0,
+      sort_by: 'campaign_ctr',
+      sort_direction: 'asc',
+    });
+    const [url, options] = fetchMock.mock.calls[0];
+    const requestUrl = new URL(String(url), 'https://example.test');
+    expect(requestUrl.pathname).toContain(
+      '/campaigns/campaign-uuid/smart-targeting/tag-performance'
+    );
+    expect(Object.fromEntries(requestUrl.searchParams)).toEqual({
+      page: '2',
+      page_size: '20',
+      search: 'travel',
+      capacity: '0',
+      min_bundle_persona_fit_score: '0',
+      min_campaign_ctr: '0.1',
+      min_campaign_atr: '0',
+      sort_by: 'campaign_ctr',
+      sort_direction: 'asc',
+    });
+    expect(new Headers(options?.headers).get('Authorization')).toBe(
+      'Bearer access-token'
+    );
+  });
+
   it('includes the capacity filter when auto-selecting campaign tags', async () => {
     const fetchMock = jestGlobals.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ success: true, data: {} }), {

@@ -1,3 +1,4 @@
+import { campaignTagPerformanceQuery } from './campaignTagPerformanceQuery';
 import {
   CreateCampaignPayload,
   CreateSMSCampaignResponse,
@@ -18,6 +19,8 @@ import {
   SendCampaignTestMessageResponse,
   AutoSelectSmartTargetingTagsRequest,
   CampaignActionMetric,
+  CampaignTagPerformanceParams,
+  CampaignTagPerformanceResponse,
   ListSmartTargetingTagsParams,
   ListBundleSmartTargetingTagsParams,
   ExportCampaignAudienceReportRequest,
@@ -1382,6 +1385,34 @@ class ApiService {
 
     return this.request<ListSmartTargetingTagsResponse>(
       `${path}?${query.toString()}`,
+      { method: 'GET', signal }
+    );
+  }
+
+  async listCampaignTagPerformance(
+    uuid: string,
+    params: CampaignTagPerformanceParams,
+    signal?: AbortSignal
+  ): Promise<ApiResponse<CampaignTagPerformanceResponse>> {
+    if (!uuid?.trim()) return this.createErrorResponse('INVALID_CAMPAIGN_UUID');
+    if (!Number.isInteger(params.page) || params.page < 1)
+      return this.createErrorResponse('INVALID_PAGE');
+    if (
+      !Number.isInteger(params.page_size) ||
+      params.page_size < 1 ||
+      params.page_size > 100
+    )
+      return this.createErrorResponse('INVALID_PAGE_SIZE');
+    if (params.search && params.search.trim().length > 200)
+      return this.createErrorResponse('SMART_TARGETING_SEARCH_TOO_LONG');
+
+    const path =
+      config.endpoints.campaigns.smartTargetingTagPerformance.replace(
+        ':uuid',
+        encodeURIComponent(uuid.trim())
+      );
+    return this.request<CampaignTagPerformanceResponse>(
+      `${path}?${campaignTagPerformanceQuery(params)}`,
       { method: 'GET', signal }
     );
   }

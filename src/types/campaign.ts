@@ -425,6 +425,65 @@ export interface SmartTargetingTagItem {
   selected: boolean;
 }
 
+export type CampaignTagPerformanceSortBy =
+  | 'tag_id'
+  | 'tag_capacity'
+  | 'bundle_persona_fit_score'
+  | 'selected_count'
+  | 'sent_count'
+  | 'delivered_count'
+  | 'click_count'
+  | 'campaign_ctr'
+  | 'action_count'
+  | 'eligible_delivered_count'
+  | 'campaign_atr';
+
+export interface CampaignTagPerformanceParams {
+  page: number;
+  page_size: number;
+  search?: string;
+  capacity?: number;
+  min_bundle_persona_fit_score?: number;
+  min_campaign_ctr?: number;
+  min_campaign_atr?: number;
+  sort_by?: CampaignTagPerformanceSortBy;
+  sort_direction?: SmartTargetingSortDirection;
+}
+
+export interface CampaignTagPerformanceItem {
+  tag_id: number;
+  tag_display_title: string;
+  tag_capacity: number | null;
+  bundle_persona_fit_score: number | null;
+  attributed_audience_count: number;
+  selected_count: number | null;
+  sent_count: number | null;
+  delivered_count: number | null;
+  click_count: number | null;
+  campaign_ctr: number | null;
+  ctr_updated_at: string | null;
+  action_count: number | null;
+  eligible_delivered_count: number | null;
+  campaign_atr: number | null;
+  atr_updated_at: string | null;
+}
+
+export interface CampaignTagPerformanceResponse {
+  campaign_uuid: string;
+  bundle_id: number;
+  phase: string;
+  items: CampaignTagPerformanceItem[];
+  pagination: Omit<PaginationInfo, 'total_items'> & {
+    total: number;
+    total_items?: number;
+  };
+  selected_tag_ids: number[];
+  summary: SmartTargetingSelectionSummary;
+  evaluation_available: boolean;
+  effective_sort_by: CampaignTagPerformanceSortBy;
+  effective_sort_direction: SmartTargetingSortDirection;
+}
+
 export interface CampaignActionMetric {
   campaign_id: number;
   action_count: number;

@@ -40,6 +40,7 @@ export interface EnvironmentConfig {
       lastInitiated: string;
       clone: string;
       smartTargetingTags: string;
+      smartTargetingTagPerformance: string;
       smartTargetingSelection: string;
       smartTargetingAutoSelect: string;
       smartTargetingCapacityCalculations: string;
@@ -158,6 +159,8 @@ const localConfig: EnvironmentConfig = {
       lastInitiated: '/campaigns/initiated/last',
       clone: '/campaigns/:uuid/clone',
       smartTargetingTags: '/campaigns/:uuid/smart-targeting/tags',
+      smartTargetingTagPerformance:
+        '/campaigns/:uuid/smart-targeting/tag-performance',
       smartTargetingSelection: '/campaigns/:uuid/smart-targeting/selection',
       smartTargetingAutoSelect:
         '/campaigns/:uuid/smart-targeting/selection/auto',

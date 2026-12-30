@@ -7,11 +7,11 @@ import { apiService } from '../../../services/api';
 import type { ApiResponse } from '../../../services/api';
 import { parseCapacityInput } from '../utils/parseCapacityInput';
 import type {
-  ListBundleSmartTargetingTagsParams,
-  PaginationInfo,
+  CampaignTagPerformanceParams,
+  CampaignTagPerformanceResponse,
   SmartTargetingSelectionSummary,
-  SmartTargetingSortBy,
-  SmartTargetingTagItem,
+  CampaignTagPerformanceSortBy,
+  CampaignTagPerformanceItem,
 } from '../../../types/campaign';
 
 const PAGE_SIZE = 20;
@@ -21,11 +21,10 @@ const reportCopy = {
     title: 'Smart-targeting tag performance',
     description:
       'Browse the tags this campaign selected from its bundle. Selection cannot be changed here.',
-    missingBundle: 'This campaign has no bundle available for tag performance.',
     missingCampaign: 'This campaign’s tag selection cannot be identified.',
     capacityError: 'Enter a whole number between 0 and {maximum} for capacity.',
     invalidFilter:
-      'Enter a persona score and CTR percentages from 0 to 100.',
+      'Enter a persona score, CTR and ATR percentages from 0 to 100.',
     noResults: 'No tags match these filters.',
     noSelectedTags: 'No selected tags available',
     loadingMore: 'Loading more selected tags…',
@@ -35,13 +34,15 @@ const reportCopy = {
     rate: 'Rate (%)',
     tagTitle: 'Tag',
     personaFit: 'Persona fit',
-    countColumns: ['Clicks', 'Deliveries', 'Actions', 'Eligible deliveries'],
-    groups: ['Test CTR', 'Overall CTR', 'Test ATR', 'Overall ATR'],
+    assigned: 'Assigned',
+    sent: 'Sent',
+    unavailable: 'Unavailable measurements are shown as —.',
+    minCtr: 'Minimum CTR (%)',
+    minAtr: 'Minimum ATR (%)',
+    groups: ['CTR', 'ATR'],
     counts: [
-      ['Test clicks', 'Test deliveries'],
-      ['Overall clicks', 'Overall deliveries'],
-      ['Test actions', 'Eligible test deliveries'],
-      ['Overall actions', 'Eligible overall deliveries'],
+      ['Clicks', 'Delivered'],
+      ['Actions', 'Eligible deliveries'],
     ],
     formula:
       'Displayed rate is supplied by the API. Calculation: {numerator} ÷ {denominator}.',
@@ -51,11 +52,9 @@ const reportCopy = {
     title: 'عملکرد برچسب‌های هدف‌گیری هوشمند',
     description:
       'برچسب‌هایی را ببینید که این ارسال از کمپین خود انتخاب کرده است. وضعیت انتخاب در این بخش قابل تغییر نیست.',
-    missingBundle:
-      'اطلاعات کمپین برای نمایش عملکرد برچسب‌های این ارسال موجود نیست.',
     missingCampaign: 'انتخاب برچسب این ارسال قابل شناسایی نیست.',
     capacityError: 'برای ظرفیت، عدد صحیحی بین ۰ و {maximum} وارد کنید.',
-    invalidFilter: 'امتیاز پرسونا و درصد CTR باید بین ۰ تا ۱۰۰ باشند.',
+    invalidFilter: 'امتیاز پرسونا و درصدهای CTR و ATR باید بین ۰ تا ۱۰۰ باشند.',
     noResults: 'هیچ برچسبی با این فیلترها پیدا نشد.',
     noSelectedTags: 'هیچ برچسب انتخاب‌شده‌ای موجود نیست.',
     loadingMore: 'در حال بارگذاری برچسب‌های انتخاب‌شده بیشتر…',
@@ -65,18 +64,15 @@ const reportCopy = {
     rate: 'نرخ (٪)',
     tagTitle: 'برچسب',
     personaFit: 'تناسب پرسونا',
-    countColumns: ['کلیک', 'تحویل', 'اقدام', 'تحویل واجد شرایط'],
-    groups: [
-      'نرخ کلیک فاز تست',
-      'نرخ کلیک کلی',
-      'نرخ اقدام فاز تست',
-      'نرخ اقدام کلی',
-    ],
+    assigned: 'تخصیص‌یافته',
+    sent: 'ارسال‌شده',
+    unavailable: 'مقادیر ناموجود با — نمایش داده می‌شوند.',
+    minCtr: 'حداقل نرخ کلیک (٪)',
+    minAtr: 'حداقل نرخ اقدام (٪)',
+    groups: ['نرخ کلیک', 'نرخ اقدام'],
     counts: [
-      ['تعداد کلیک‌های تست', 'تعداد تحویل‌های تست'],
-      ['تعداد کل کلیک‌ها', 'تعداد کل تحویل‌ها'],
-      ['تعداد اقدام‌های تست', 'تعداد تحویل‌های واجد شرایط تست'],
-      ['تعداد کل اقدام‌ها', 'تعداد کل تحویل‌های واجد شرایط'],
+      ['کلیک', 'تحویل'],
+      ['اقدام', 'تحویل واجد شرایط'],
     ],
     formula:
       'نرخ نمایش‌داده‌شده از سرور دریافت می‌شود. محاسبه: {numerator} تقسیم بر {denominator}.',
@@ -85,57 +81,33 @@ const reportCopy = {
 };
 
 const metrics = [
-  [
-    'test_phase_avg_ctr',
-    'total_test_click_count',
-    'total_test_delivered_count',
-    'CTR',
-  ],
-  ['overall_avg_ctr', 'total_click_count', 'total_delivered_count', 'CTR'],
-  [
-    'test_phase_avg_atr',
-    'test_action_count',
-    'test_eligible_delivered_count',
-    'ATR',
-  ],
-  [
-    'overall_avg_atr',
-    'overall_action_count',
-    'overall_eligible_delivered_count',
-    'ATR',
-  ],
+  ['campaign_ctr', 'click_count', 'delivered_count', 'CTR'],
+  ['campaign_atr', 'action_count', 'eligible_delivered_count', 'ATR'],
 ] as const;
 
 export interface ReportSelectedTagsSummary {
   campaignUuid: string;
-  bundleId: number;
   summary: SmartTargetingSelectionSummary;
 }
 
 interface Props {
   campaignUuid: string;
-  bundleId?: number | null;
   accessToken: string | null;
   /** Stable callback carrying the campaign identity and the latest successful summary. */
   onSelectionSummary?: (update: ReportSelectedTagsSummary | null) => void;
   loadTags?: (
-    bundleId: number,
-    params: ListBundleSmartTargetingTagsParams,
+    params: CampaignTagPerformanceParams,
     signal: AbortSignal
-  ) => Promise<
-    ApiResponse<
-      import('../../../types/campaign').ListSmartTargetingTagsResponse
-    >
-  >;
+  ) => Promise<ApiResponse<CampaignTagPerformanceResponse>>;
 }
 
 interface ReportTagsQuery {
   search: string;
   capacity?: number;
   min_bundle_persona_fit_score?: number;
-  min_test_phase_avg_ctr?: number;
-  min_overall_avg_ctr?: number;
-  sort_by?: SmartTargetingSortBy;
+  min_campaign_ctr?: number;
+  min_campaign_atr?: number;
+  sort_by?: CampaignTagPerformanceSortBy;
   sort_direction?: 'asc' | 'desc';
 }
 
@@ -151,9 +123,9 @@ const normalizeTagIds = (value: unknown): number[] => {
 };
 
 const appendUniqueRows = (
-  current: SmartTargetingTagItem[],
-  incoming: SmartTargetingTagItem[]
-): SmartTargetingTagItem[] => {
+  current: CampaignTagPerformanceItem[],
+  incoming: CampaignTagPerformanceItem[]
+): CampaignTagPerformanceItem[] => {
   if (incoming.length === 0) return current;
   const seen = new Set(current.map(row => row.tag_id));
   const merged = [...current];
@@ -167,7 +139,6 @@ const appendUniqueRows = (
 
 const ReportSmartTargetingTagsTable: React.FC<Props> = ({
   campaignUuid,
-  bundleId,
   accessToken,
   onSelectionSummary,
   loadTags,
@@ -181,11 +152,17 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
   const [search, setSearch] = useState('');
   const [capacity, setCapacity] = useState('');
   const [minPersonaFitScore, setMinPersonaFitScore] = useState('');
-  const [minTestPhaseAvgCtr, setMinTestPhaseAvgCtr] = useState('');
-  const [minOverallAvgCtr, setMinOverallAvgCtr] = useState('');
-  const [query, setQuery] = useState<ReportTagsQuery>({ search: '' });
-  const [rows, setRows] = useState<SmartTargetingTagItem[]>([]);
-  const [pagination, setPagination] = useState<PaginationInfo | null>(null);
+  const [minCampaignCtr, setMinCampaignCtr] = useState('');
+  const [minCampaignAtr, setMinCampaignAtr] = useState('');
+  const [query, setQuery] = useState<ReportTagsQuery>({
+    search: '',
+    sort_by: 'tag_id',
+    sort_direction: 'asc',
+  });
+  const [rows, setRows] = useState<CampaignTagPerformanceItem[]>([]);
+  const [pagination, setPagination] = useState<
+    CampaignTagPerformanceResponse['pagination'] | null
+  >(null);
   const [selectedTagIds, setSelectedTagIds] = useState<number[] | null>(null);
   const [evaluationAvailable, setEvaluationAvailable] = useState(false);
   const [initialLoading, setInitialLoading] = useState(false);
@@ -199,6 +176,7 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
   const inFlightRef = useRef(false);
   const nextPageRef = useRef(1);
   const totalPagesRef = useRef(0);
+  const pageSizeRef = useRef(PAGE_SIZE);
   const pageErrorRef = useRef(false);
   const requestSeqRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
@@ -213,16 +191,15 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
       : null;
   };
   const parsedPersonaFitScore = parseRangeFilter(minPersonaFitScore, 100);
-  const parsedTestPhaseAvgCtr = parseRangeFilter(minTestPhaseAvgCtr, 100);
-  const parsedOverallAvgCtr = parseRangeFilter(minOverallAvgCtr, 100);
+  const parsedCampaignCtr = parseRangeFilter(minCampaignCtr, 100);
+  const parsedCampaignAtr = parseRangeFilter(minCampaignAtr, 100);
   const validRangeFilters =
     parsedPersonaFitScore !== null &&
-    parsedTestPhaseAvgCtr !== null &&
-    parsedOverallAvgCtr !== null;
-  const validBundle = Number.isInteger(bundleId) && Number(bundleId) > 0;
+    parsedCampaignCtr !== null &&
+    parsedCampaignAtr !== null;
   const campaignUuidValue = campaignUuid.trim();
   const validCampaign = campaignUuidValue !== '';
-  const ready = validBundle && validCampaign && Boolean(accessToken);
+  const ready = validCampaign && Boolean(accessToken);
 
   useEffect(() => {
     summaryCallbackRef.current = onSelectionSummary;
@@ -235,28 +212,24 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
       const nextCapacity =
         capacity.trim() === '' ? undefined : (parsedCapacity ?? undefined);
       const nextPersonaFitScore = parsedPersonaFitScore ?? undefined;
-      const nextTestPhaseAvgCtr =
-        parsedTestPhaseAvgCtr === undefined
-          ? undefined
-          : parsedTestPhaseAvgCtr / 100;
-      const nextOverallAvgCtr =
-        parsedOverallAvgCtr === undefined
-          ? undefined
-          : parsedOverallAvgCtr / 100;
+      const nextCampaignCtr =
+        parsedCampaignCtr === undefined ? undefined : parsedCampaignCtr / 100;
+      const nextCampaignAtr =
+        parsedCampaignAtr === undefined ? undefined : parsedCampaignAtr / 100;
       setQuery(current =>
         current.search === nextSearch &&
         current.capacity === nextCapacity &&
         current.min_bundle_persona_fit_score === nextPersonaFitScore &&
-        current.min_test_phase_avg_ctr === nextTestPhaseAvgCtr &&
-        current.min_overall_avg_ctr === nextOverallAvgCtr
+        current.min_campaign_ctr === nextCampaignCtr &&
+        current.min_campaign_atr === nextCampaignAtr
           ? current
           : {
               ...current,
               search: nextSearch,
               capacity: nextCapacity,
               min_bundle_persona_fit_score: nextPersonaFitScore,
-              min_test_phase_avg_ctr: nextTestPhaseAvgCtr,
-              min_overall_avg_ctr: nextOverallAvgCtr,
+              min_campaign_ctr: nextCampaignCtr,
+              min_campaign_atr: nextCampaignAtr,
             }
       );
     }, 300);
@@ -267,8 +240,8 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
     parsedCapacity,
     validCapacity,
     parsedPersonaFitScore,
-    parsedTestPhaseAvgCtr,
-    parsedOverallAvgCtr,
+    parsedCampaignCtr,
+    parsedCampaignAtr,
     validRangeFilters,
   ]);
 
@@ -286,37 +259,31 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
       else setLoadingMore(true);
 
       try {
-        const params: ListBundleSmartTargetingTagsParams = {
+        const params: CampaignTagPerformanceParams = {
           page: targetPage,
-          page_size: PAGE_SIZE,
-          selected_campaign_uuid: campaignUuidValue,
-          used_in_campaign: true,
+          page_size: pageSizeRef.current,
         };
         if (query.search) params.search = query.search;
         if (query.capacity !== undefined) params.capacity = query.capacity;
         if (query.min_bundle_persona_fit_score !== undefined)
           params.min_bundle_persona_fit_score =
             query.min_bundle_persona_fit_score;
-        if (query.min_test_phase_avg_ctr !== undefined)
-          params.min_test_phase_avg_ctr = query.min_test_phase_avg_ctr;
-        if (query.min_overall_avg_ctr !== undefined)
-          params.min_overall_avg_ctr = query.min_overall_avg_ctr;
+        if (query.min_campaign_ctr !== undefined)
+          params.min_campaign_ctr = query.min_campaign_ctr;
+        if (query.min_campaign_atr !== undefined)
+          params.min_campaign_atr = query.min_campaign_atr;
         if (query.sort_by) {
           params.sort_by = query.sort_by;
-          params.sort_direction = query.sort_direction || 'desc';
+          params.sort_direction = query.sort_direction || 'asc';
         }
 
         let response;
         if (loadTags) {
-          response = await loadTags(
-            Number(bundleId),
-            params,
-            controller.signal
-          );
+          response = await loadTags(params, controller.signal);
         } else {
           apiService.setAccessToken(accessToken);
-          response = await apiService.listBundleSmartTargetingTags(
-            Number(bundleId),
+          response = await apiService.listCampaignTagPerformance(
+            campaignUuidValue,
             params,
             controller.signal
           );
@@ -339,6 +306,9 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
             : null
         );
         setEvaluationAvailable(data.evaluation_available === true);
+        const limit = data.pagination?.limit;
+        if (Number.isInteger(limit) && limit >= 1 && limit <= 100)
+          pageSizeRef.current = limit;
         nextPageRef.current = targetPage + 1;
         const reportedTotalPages = Number(data.pagination?.total_pages);
         totalPagesRef.current = Number.isFinite(reportedTotalPages)
@@ -350,7 +320,6 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
         if (data.summary) {
           summaryCallbackRef.current?.({
             campaignUuid: campaignUuidValue,
-            bundleId: Number(bundleId),
             summary: data.summary,
           });
         }
@@ -372,8 +341,13 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
         }
       }
     },
-    [accessToken, bundleId, campaignUuidValue, loadTags, query, ready]
+    [accessToken, campaignUuidValue, loadTags, query, ready]
   );
+
+  useEffect(() => {
+    summaryCallbackRef.current?.(null);
+    setEvaluationAvailable(false);
+  }, [campaignUuidValue, accessToken, loadTags]);
 
   useEffect(() => {
     requestSeqRef.current += 1;
@@ -383,16 +357,15 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
     pageErrorRef.current = false;
     nextPageRef.current = 1;
     totalPagesRef.current = 0;
+    pageSizeRef.current = PAGE_SIZE;
     setRows([]);
     setPagination(null);
     setSelectedTagIds(null);
-    setEvaluationAvailable(false);
     setInitialError(false);
     setPageError(false);
     setLoadingMore(false);
     setInitialLoading(ready);
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
-    summaryCallbackRef.current?.(null);
 
     if (ready) void loadPage(1);
 
@@ -461,12 +434,18 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
       : '—';
   const selected = new Set(selectedTagIds || []);
   const sortOptions = [
-    ['', labels.defaultOrder],
+    ['tag_id', labels.columns.tagId],
     ['tag_capacity', labels.sortOptions.tagCapacity],
     ...(evaluationAvailable
       ? [['bundle_persona_fit_score', labels.sortOptions.bundlePersonaFitScore]]
       : []),
-    ...metrics.map(([field], index) => [field, copy.groups[index]]),
+    ['sent_count', copy.sent],
+    ['delivered_count', copy.counts[0][1]],
+    ['click_count', copy.counts[0][0]],
+    ['campaign_ctr', copy.groups[0]],
+    ['action_count', copy.counts[1][0]],
+    ['eligible_delivered_count', copy.counts[1][1]],
+    ['campaign_atr', copy.groups[1]],
   ];
   const controlClass =
     'mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm disabled:bg-gray-100';
@@ -475,8 +454,8 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
     query.search !== '' ||
     query.capacity !== undefined ||
     query.min_bundle_persona_fit_score !== undefined ||
-    query.min_test_phase_avg_ctr !== undefined ||
-    query.min_overall_avg_ctr !== undefined;
+    query.min_campaign_ctr !== undefined ||
+    query.min_campaign_atr !== undefined;
   const availableTotal = pagination?.total ?? pagination?.total_items ?? 0;
   const busy = initialLoading || loadingMore;
 
@@ -495,6 +474,7 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
             <p className='mt-1 text-sm leading-6 text-gray-600'>
               {copy.description}
             </p>
+            <p className='mt-1 text-xs text-gray-500'>{copy.unavailable}</p>
           </div>
           <Button
             variant='outline'
@@ -546,43 +526,43 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
             />
           </label>
           <label className='text-sm font-medium'>
-            {labels.minTestPhaseAvgCtrLabel}
+            {copy.minCtr}
             <input
               type='number'
               min={0}
               max={100}
               step='any'
-              value={minTestPhaseAvgCtr}
-              onChange={event => setMinTestPhaseAvgCtr(event.target.value)}
+              value={minCampaignCtr}
+              onChange={event => setMinCampaignCtr(event.target.value)}
               className={controlClass}
-              aria-invalid={parsedTestPhaseAvgCtr === null}
+              aria-invalid={parsedCampaignCtr === null}
             />
           </label>
           <label className='text-sm font-medium'>
-            {labels.minOverallAvgCtrLabel}
+            {copy.minAtr}
             <input
               type='number'
               min={0}
               max={100}
               step='any'
-              value={minOverallAvgCtr}
-              onChange={event => setMinOverallAvgCtr(event.target.value)}
+              value={minCampaignAtr}
+              onChange={event => setMinCampaignAtr(event.target.value)}
               className={controlClass}
-              aria-invalid={parsedOverallAvgCtr === null}
+              aria-invalid={parsedCampaignAtr === null}
             />
           </label>
           <label className='text-sm font-medium'>
             {labels.sortByLabel}
             <select
-              value={query.sort_by || ''}
+              value={query.sort_by || 'tag_id'}
               onChange={event =>
                 setQuery(current => ({
                   ...current,
-                  sort_by: (event.target.value || undefined) as
-                    SmartTargetingSortBy | undefined,
-                  sort_direction: event.target.value
-                    ? current.sort_direction || 'desc'
-                    : undefined,
+                  sort_by: event.target.value as CampaignTagPerformanceSortBy,
+                  sort_direction:
+                    event.target.value === 'tag_id'
+                      ? 'asc'
+                      : current.sort_direction || 'asc',
                 }))
               }
               className={controlClass}
@@ -597,8 +577,7 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
           <label className='text-sm font-medium'>
             {labels.sortDirectionLabel}
             <select
-              value={query.sort_direction || 'desc'}
-              disabled={!query.sort_by}
+              value={query.sort_direction || 'asc'}
               onChange={event =>
                 setQuery(current => ({
                   ...current,
@@ -626,9 +605,7 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
           </p>
         ) : null}
       </div>
-      {!validBundle ? (
-        <p className='p-4 text-sm text-gray-600'>{copy.missingBundle}</p>
-      ) : !validCampaign ? (
+      {!validCampaign ? (
         <p className='p-4 text-sm text-gray-600'>{copy.missingCampaign}</p>
       ) : !accessToken ? (
         <div role='alert' className='p-4 text-sm text-red-600'>
@@ -670,6 +647,8 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
                   copy.tagTitle,
                   labels.columns.tagCapacity,
                   copy.personaFit,
+                  copy.assigned,
+                  copy.sent,
                 ].map(label => (
                   <th
                     key={label}
@@ -726,24 +705,19 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
               <tr>
                 {metrics.map(([field], index) => (
                   <React.Fragment key={field}>
-                    {[copy.rate, ...copy.counts[index]].map((label, column) => (
+                    {[
+                      ...(index === 0
+                        ? [copy.counts[index][1], copy.counts[index][0]]
+                        : copy.counts[index]),
+                      copy.rate,
+                    ].map((label, column) => (
                       <th
                         key={`${field}-${column}`}
                         scope='col'
                         aria-label={label}
                         className={`${cellClass} max-w-28 border-b ${column === 0 ? 'border-s' : ''} font-medium`}
                       >
-                        {column === 0
-                          ? copy.rate
-                          : copy.countColumns[
-                              column === 1
-                                ? index < 2
-                                  ? 0
-                                  : 2
-                                : index < 2
-                                  ? 1
-                                  : 3
-                            ]}
+                        {label}
                       </th>
                     ))}
                   </React.Fragment>
@@ -780,16 +754,26 @@ const ReportSmartTargetingTagsTable: React.FC<Props> = ({
                         : '—'}
                     </bdi>
                   </td>
-                  {metrics.map(([field, numerator, denominator]) => (
+                  <td className={cellClass}>
+                    <bdi>{count(row.attributed_audience_count)}</bdi>
+                  </td>
+                  <td className={cellClass}>
+                    <bdi>{count(row.sent_count)}</bdi>
+                  </td>
+                  {metrics.map(([field, numerator, denominator], index) => (
                     <React.Fragment key={field}>
                       <td className={`${cellClass} border-s border-gray-200`}>
+                        <bdi>
+                          {count(row[index === 0 ? denominator : numerator])}
+                        </bdi>
+                      </td>
+                      <td className={cellClass}>
+                        <bdi>
+                          {count(row[index === 0 ? numerator : denominator])}
+                        </bdi>
+                      </td>
+                      <td className={cellClass}>
                         <bdi>{rate(row[field])}</bdi>
-                      </td>
-                      <td className={cellClass}>
-                        <bdi>{count(row[numerator])}</bdi>
-                      </td>
-                      <td className={cellClass}>
-                        <bdi>{count(row[denominator])}</bdi>
                       </td>
                     </React.Fragment>
                   ))}

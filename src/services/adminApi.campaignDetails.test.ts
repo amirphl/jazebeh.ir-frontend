@@ -102,6 +102,34 @@ it('requests selected campaign tags with filtering and admin credentials', async
   );
 });
 
+it('requests campaign tag performance with the numeric ID and admin bearer token', async () => {
+  fetchMock.mockResolvedValue(response({ data: { items: [] } }));
+  await adminApi.listCampaignTagPerformance(42, {
+    page: 2,
+    page_size: 20,
+    min_campaign_ctr: 0,
+    min_campaign_atr: 0.25,
+    sort_by: 'campaign_atr',
+    sort_direction: 'desc',
+  });
+  const [url, options] = fetchMock.mock.calls[0];
+  const requestUrl = new URL(String(url));
+  expect(requestUrl.pathname).toContain(
+    '/admin/campaigns/42/smart-targeting/tag-performance'
+  );
+  expect(Object.fromEntries(requestUrl.searchParams)).toEqual({
+    page: '2',
+    page_size: '20',
+    min_campaign_ctr: '0',
+    min_campaign_atr: '0.25',
+    sort_by: 'campaign_atr',
+    sort_direction: 'desc',
+  });
+  expect(new Headers(options?.headers).get('Authorization')).toBe(
+    'Bearer admin-token'
+  );
+});
+
 it('requests campaign detail and both report files by numeric campaign id', async () => {
   fetchMock.mockResolvedValue(
     response({ data: { id: 42, uuid: 'campaign-uuid' } })

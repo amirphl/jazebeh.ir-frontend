@@ -18,8 +18,8 @@ import {
 import { apiService } from '../../../services/api';
 import type {
   GetCampaignResponse,
-  ListSmartTargetingTagsResponse,
-  SmartTargetingTagItem,
+  CampaignTagPerformanceResponse,
+  CampaignTagPerformanceItem,
 } from '../../../types/campaign';
 import { getReportsCopy } from '../translations';
 import ReportSmartTargetingTagsTable from './ReportSmartTargetingTagsTable';
@@ -104,30 +104,23 @@ const setRegionHeights = (scrollHeight: number, clientHeight: number) => {
   });
 };
 
-const tag = (id = 7): SmartTargetingTagItem =>
-  ({
-    tag_id: id,
-    tag_display_title: `Tag ${id}`,
-    used_in_bundle: true,
-    tag_capacity: 5822,
-    bundle_persona_fit_score: 1.5,
-    test_phase_avg_ctr: 0.1234,
-    total_test_click_count: 11,
-    total_test_delivered_count: 12,
-    overall_avg_ctr: 0.2345,
-    total_click_count: 21,
-    total_delivered_count: 22,
-    test_phase_avg_atr: 0.3456,
-    test_action_count: 31,
-    test_eligible_delivered_count: 32,
-    overall_avg_atr: 0.4567,
-    overall_action_count: 41,
-    overall_eligible_delivered_count: 42,
-    // These must never be substituted for overall totals or campaign selection.
-    click_count: 999,
-    delivered_count: 998,
-    selected: true,
-  }) as SmartTargetingTagItem;
+const tag = (id = 7): CampaignTagPerformanceItem => ({
+  tag_id: id,
+  tag_display_title: `Tag ${id}`,
+  tag_capacity: 5822,
+  bundle_persona_fit_score: 1.5,
+  attributed_audience_count: 70,
+  selected_count: 69,
+  sent_count: 65,
+  delivered_count: 62,
+  click_count: 11,
+  campaign_ctr: 0.1234,
+  ctr_updated_at: null,
+  action_count: 41,
+  eligible_delivered_count: 42,
+  campaign_atr: 0.4567,
+  atr_updated_at: null,
+});
 
 interface ResponseOverrides {
   availableTotal?: number;
@@ -136,7 +129,7 @@ interface ResponseOverrides {
   summary?: { selected_tag_count: number; selected_raw_capacity: number };
 }
 const response = (
-  items: SmartTargetingTagItem[] = [tag()],
+  items: CampaignTagPerformanceItem[] = [tag()],
   page = 1,
   totalPages = 1,
   overrides: ResponseOverrides = {}
@@ -162,7 +155,7 @@ const response = (
         ? [7]
         : (overrides.selectedTagIds ?? undefined),
     ...(overrides.summary ? { summary: overrides.summary } : {}),
-  } as ListSmartTargetingTagsResponse;
+  } as CampaignTagPerformanceResponse;
   return { success: true as const, message: 'ok', data };
 };
 
@@ -172,7 +165,6 @@ const props = (
   > = {}
 ) => ({
   campaignUuid: 'campaign-uuid',
-  bundleId: 494,
   accessToken: 'token',
   ...overrides,
 });
@@ -193,15 +185,17 @@ afterEach(() => {
 describe('report-only smart targeting table', () => {
   it('requests the campaign scope and renders API rates without a selection column', async () => {
     const list = jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockResolvedValue(
         response(
           [
             tag(),
             {
               ...tag(8),
-              overall_action_count: 0,
-              overall_eligible_delivered_count: null,
+              action_count: 0,
+              eligible_delivered_count: null,
+              campaign_ctr: 0,
+              campaign_atr: null,
             },
           ],
           1,
@@ -218,12 +212,12 @@ describe('report-only smart targeting table', () => {
     const row = await screen.findByRole('row', { name: /Tag 7/ });
     expect(list).toHaveBeenCalledTimes(1);
     expect(list).toHaveBeenCalledWith(
-      494,
+      'campaign-uuid',
       {
         page: 1,
         page_size: 20,
-        selected_campaign_uuid: 'campaign-uuid',
-        used_in_campaign: true,
+        sort_by: 'tag_id',
+        sort_direction: 'asc',
       },
       expect.any(AbortSignal)
     );
@@ -231,29 +225,20 @@ describe('report-only smart targeting table', () => {
       within(row)
         .getAllByRole('cell')
         .map(cell => cell.textContent)
-        .slice(-12)
-    ).toEqual([
-      '12.34%',
-      '11',
-      '12',
-      '23.45%',
-      '21',
-      '22',
-      '34.56%',
-      '31',
-      '32',
-      '45.67%',
-      '41',
-      '42',
-    ]);
+        .slice(-8)
+    ).toEqual(['70', '65', '62', '11', '12.34%', '41', '42', '45.67%']);
     expect(within(row).queryByRole('checkbox')).toBeNull();
     const selectedRow = screen.getByRole('row', { name: /Tag 8/ });
     expect(
       within(selectedRow)
         .getAllByRole('cell')
-        .slice(-2)
+        .slice(-3, -1)
         .map(cell => cell.textContent)
     ).toEqual(['0', '—']);
+    expect(within(selectedRow).getByText('0%')).toBeTruthy();
+    expect(
+      within(selectedRow).getAllByRole('cell').slice(-1)[0]?.textContent
+    ).toBe('—');
     expect(
       screen.queryByRole('button', {
         name: /Automatically Select|Reset Selection/,
@@ -268,18 +253,18 @@ describe('report-only smart targeting table', () => {
     ).toBeNull();
     expect(
       screen
-        .getByRole('button', { name: 'How Test CTR is calculated' })
+        .getByRole('button', { name: 'How CTR is calculated' })
         .getAttribute('title')
-    ).toContain('Calculation: Test clicks ÷ Test deliveries');
-    expect(screen.queryByText('How Test CTR is calculated')).toBeNull();
+    ).toContain('Calculation: Clicks ÷ Delivered');
+    expect(screen.queryByText('How CTR is calculated')).toBeNull();
     expect(screen.getByText('Showing 2 of 60 available tags')).toBeTruthy();
   });
 
-  it('reports the response summary with its campaign identity and clears it on filter changes', async () => {
+  it('reports the response summary with its campaign identity and retains it on filter changes', async () => {
     const onSelectionSummary = jest.fn();
     const summary = { selected_tag_count: 6, selected_raw_capacity: 1200 };
     jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockResolvedValue(response([tag()], 1, 1, { summary }));
     render(
       <ReportSmartTargetingTagsTable {...props({ onSelectionSummary })} />
@@ -288,7 +273,6 @@ describe('report-only smart targeting table', () => {
     await waitFor(() =>
       expect(onSelectionSummary).toHaveBeenCalledWith({
         campaignUuid: 'campaign-uuid',
-        bundleId: 494,
         summary,
       })
     );
@@ -301,11 +285,13 @@ describe('report-only smart targeting table', () => {
     await waitFor(() =>
       expect(onSelectionSummary.mock.calls.length).toBeGreaterThan(beforeReset)
     );
-    expect(onSelectionSummary.mock.calls[beforeReset][0]).toBeNull();
+    expect(onSelectionSummary.mock.calls[beforeReset][0]).toEqual({
+      campaignUuid: 'campaign-uuid',
+      summary,
+    });
     await waitFor(() =>
       expect(onSelectionSummary).toHaveBeenLastCalledWith({
         campaignUuid: 'campaign-uuid',
-        bundleId: 494,
         summary,
       })
     );
@@ -313,7 +299,7 @@ describe('report-only smart targeting table', () => {
 
   it('counts available tags from pagination.total and falls back to total_items', async () => {
     const list = jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockResolvedValueOnce(
         response([tag(1)], 1, 2, { availableTotal: 60, totalItems: 999 })
       )
@@ -332,7 +318,7 @@ describe('report-only smart targeting table', () => {
 
   it('observes the sentinel inside the scroll region and appends the next page once', async () => {
     const list = jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockImplementation(async (_id, query) =>
         query.page === 1
           ? response([tag(1)], 1, 2, {
@@ -358,12 +344,12 @@ describe('report-only smart targeting table', () => {
     expect(await screen.findByRole('row', { name: /Tag 2\b/ })).toBeTruthy();
     expect(list).toHaveBeenCalledTimes(2);
     expect(list).toHaveBeenLastCalledWith(
-      494,
+      'campaign-uuid',
       {
         page: 2,
         page_size: 20,
-        selected_campaign_uuid: 'campaign-uuid',
-        used_in_campaign: true,
+        sort_by: 'tag_id',
+        sort_direction: 'asc',
       },
       expect.any(AbortSignal)
     );
@@ -375,7 +361,7 @@ describe('report-only smart targeting table', () => {
 
   it('keeps loaded rows and retries only the failed page', async () => {
     const list = jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockResolvedValueOnce(response([tag(1)], 1, 2))
       .mockRejectedValueOnce(new Error('boom'))
       .mockResolvedValueOnce(response([tag(2)], 2, 2));
@@ -398,7 +384,7 @@ describe('report-only smart targeting table', () => {
     expect(await screen.findByRole('row', { name: /Tag 2\b/ })).toBeTruthy();
     expect(screen.queryByText('Failed to load more selected tags.')).toBeNull();
     expect(list).toHaveBeenLastCalledWith(
-      494,
+      'campaign-uuid',
       expect.objectContaining({ page: 2, page_size: 20 }),
       expect.any(AbortSignal)
     );
@@ -406,7 +392,7 @@ describe('report-only smart targeting table', () => {
 
   it('offers an initial retry and renders the tags when the API omits the selection', async () => {
     const list = jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockResolvedValueOnce({ success: false, message: 'Failed' })
       .mockResolvedValue(response([tag(7)], 1, 1, { selectedTagIds: null }));
     render(<ReportSmartTargetingTagsTable {...props()} />);
@@ -427,7 +413,7 @@ describe('report-only smart targeting table', () => {
   it('chains the next page while the scroll region is underfilled', async () => {
     setRegionHeights(0, 0);
     const list = jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockImplementation(async (_id, query) =>
         response([tag(query.page)], query.page, 2)
       );
@@ -443,7 +429,7 @@ describe('report-only smart targeting table', () => {
 
   it('sends one debounced request for search and capacity and keeps sorting on page one', async () => {
     const list = jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockImplementation(async () => response([tag(1)], 1, 3));
     render(<ReportSmartTargetingTagsTable {...props()} />);
     await screen.findByRole('row', { name: /Tag 1\b/ });
@@ -460,14 +446,12 @@ describe('report-only smart targeting table', () => {
     );
     await waitFor(() =>
       expect(list).toHaveBeenLastCalledWith(
-        494,
+        'campaign-uuid',
         expect.objectContaining({
           page: 1,
           page_size: 20,
           search: 'health',
           capacity: 500,
-          selected_campaign_uuid: 'campaign-uuid',
-          used_in_campaign: true,
         }),
         expect.any(AbortSignal)
       )
@@ -475,14 +459,14 @@ describe('report-only smart targeting table', () => {
     expect(list).toHaveBeenCalledTimes(initialCalls + 1);
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), {
-      target: { value: 'overall_avg_ctr' },
+      target: { value: 'campaign_ctr' },
     });
     await waitFor(() =>
       expect(list).toHaveBeenLastCalledWith(
-        494,
+        'campaign-uuid',
         expect.objectContaining({
-          sort_by: 'overall_avg_ctr',
-          sort_direction: 'desc',
+          sort_by: 'campaign_ctr',
+          sort_direction: 'asc',
           page: 1,
         }),
         expect.any(AbortSignal)
@@ -490,12 +474,55 @@ describe('report-only smart targeting table', () => {
     );
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Direction' }), {
-      target: { value: 'asc' },
+      target: { value: 'desc' },
     });
     await waitFor(() =>
       expect(list).toHaveBeenLastCalledWith(
-        494,
-        expect.objectContaining({ sort_direction: 'asc', page: 1 }),
+        'campaign-uuid',
+        expect.objectContaining({ sort_direction: 'desc', page: 1 }),
+        expect.any(AbortSignal)
+      )
+    );
+  });
+
+  it('converts campaign percentage filters into ratios and omits unavailable sorting', async () => {
+    const list = jest
+      .spyOn(apiService, 'listCampaignTagPerformance')
+      .mockResolvedValue(response([tag()]));
+    render(<ReportSmartTargetingTagsTable {...props()} />);
+    await screen.findByRole('row', { name: /Tag 7/ });
+    const fit = screen.getByRole('spinbutton', {
+      name: 'Minimum Bundle Persona Fit Score (0–100)',
+    });
+    expect((fit as HTMLInputElement).disabled).toBe(false);
+    fireEvent.change(fit, { target: { value: '50' } });
+    fireEvent.change(
+      screen.getByRole('spinbutton', { name: 'Minimum CTR (%)' }),
+      { target: { value: '12.5' } }
+    );
+    fireEvent.change(
+      screen.getByRole('spinbutton', { name: 'Minimum ATR (%)' }),
+      { target: { value: '0' } }
+    );
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith(
+        'campaign-uuid',
+        expect.objectContaining({
+          page: 1,
+          min_bundle_persona_fit_score: 50,
+          min_campaign_ctr: 0.125,
+          min_campaign_atr: 0,
+        }),
+        expect.any(AbortSignal)
+      )
+    );
+    const sort = screen.getByRole('combobox', { name: 'Sort by' });
+    expect(within(sort).queryByRole('option', { name: 'Selected' })).toBeNull();
+    fireEvent.change(sort, { target: { value: 'campaign_atr' } });
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith(
+        'campaign-uuid',
+        expect.objectContaining({ sort_by: 'campaign_atr' }),
         expect.any(AbortSignal)
       )
     );
@@ -504,13 +531,13 @@ describe('report-only smart targeting table', () => {
   it('refreshes from page one with the filters retained and drops stale pages', async () => {
     let refreshed = false;
     const list = jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockImplementation(async (_id, query) =>
         response(
           [
             {
               ...tag(query.page + (refreshed ? 2 : 0)),
-              test_phase_avg_ctr: refreshed ? 0.75 : 0.1,
+              campaign_ctr: refreshed ? 0.75 : 0.1,
             },
           ],
           query.page,
@@ -529,7 +556,7 @@ describe('report-only smart targeting table', () => {
     );
     await waitFor(() =>
       expect(list).toHaveBeenLastCalledWith(
-        494,
+        'campaign-uuid',
         expect.objectContaining({ search: 'health', capacity: 500, page: 1 }),
         expect.any(AbortSignal)
       )
@@ -547,14 +574,12 @@ describe('report-only smart targeting table', () => {
     expect(screen.queryByRole('row', { name: /Tag [12]\b/ })).toBeNull();
     expect(list).toHaveBeenCalledTimes(calls + 1);
     expect(list).toHaveBeenLastCalledWith(
-      494,
+      'campaign-uuid',
       expect.objectContaining({
         page: 1,
         page_size: 20,
         search: 'health',
         capacity: 500,
-        selected_campaign_uuid: 'campaign-uuid',
-        used_in_campaign: true,
       }),
       expect.any(AbortSignal)
     );
@@ -563,7 +588,7 @@ describe('report-only smart targeting table', () => {
   it('rejects negative, fractional and unsafe capacities locally and recovers for zero, the safe maximum and clearing', async () => {
     jest.useFakeTimers();
     const list = jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockResolvedValue(response([tag(7)], 1, 1, { selectedTagIds: [7] }));
     render(<ReportSmartTargetingTagsTable {...props()} />);
     await act(async () => {
@@ -617,7 +642,7 @@ describe('report-only smart targeting table', () => {
 
   it('distinguishes an empty selection from a filtered empty result', async () => {
     const list = jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockResolvedValue(response([], 1, 0, { selectedTagIds: [] }));
     render(<ReportSmartTargetingTagsTable {...props()} />);
 
@@ -631,24 +656,15 @@ describe('report-only smart targeting table', () => {
       await screen.findByText('No tags match these filters.')
     ).toBeTruthy();
     expect(list).toHaveBeenLastCalledWith(
-      494,
+      'campaign-uuid',
       expect.objectContaining({ search: 'health', page: 1 }),
       expect.any(AbortSignal)
     );
   });
 
-  it('does not request tags without a bundle, a campaign identity or a token', async () => {
-    const list = jest.spyOn(apiService, 'listBundleSmartTargetingTags');
+  it('does not request tags without a campaign identity or a token', async () => {
+    const list = jest.spyOn(apiService, 'listCampaignTagPerformance');
     const { rerender } = render(
-      <ReportSmartTargetingTagsTable {...props({ bundleId: null })} />
-    );
-    expect(
-      screen.getByText(
-        'This campaign has no bundle available for tag performance.'
-      )
-    ).toBeTruthy();
-
-    rerender(
       <ReportSmartTargetingTagsTable {...props({ campaignUuid: '  ' })} />
     );
     expect(
@@ -667,7 +683,7 @@ describe('report-only smart targeting table', () => {
   it('uses precise Persian labels, RTL layout and localized numbers', async () => {
     mockLanguage = 'fa';
     jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockResolvedValue(
         response([tag(7)], 1, 1, { selectedTagIds: [7], availableTotal: 60 })
       );
@@ -677,12 +693,7 @@ describe('report-only smart targeting table', () => {
     expect(screen.getAllByRole('region')[0].getAttribute('dir')).toBe('rtl');
     expect(
       screen.getByRole('columnheader', {
-        name: 'تعداد تحویل‌های واجد شرایط تست',
-      })
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('columnheader', {
-        name: 'تعداد کل تحویل‌های واجد شرایط',
+        name: 'تحویل واجد شرایط',
       })
     ).toBeTruthy();
     expect(
@@ -735,7 +746,7 @@ describe('report selected tags inside the details modal', () => {
   it('shows the response summary and never issues a separate selection request', async () => {
     mockReportSideRequests();
     const list = jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockResolvedValue(
         response([tag(7)], 1, 1, {
           selectedTagIds: [7],
@@ -752,12 +763,10 @@ describe('report selected tags inside the details modal', () => {
     expect(await screen.findByText('Tag 7')).toBeTruthy();
     expect(list).toHaveBeenCalledTimes(1);
     expect(list).toHaveBeenCalledWith(
-      494,
+      'first',
       expect.objectContaining({
         page: 1,
         page_size: 20,
-        selected_campaign_uuid: 'first',
-        used_in_campaign: true,
       }),
       expect.any(AbortSignal)
     );
@@ -769,11 +778,11 @@ describe('report selected tags inside the details modal', () => {
   it('does not carry totals into another campaign while its own request is pending', async () => {
     mockReportSideRequests();
     type TagListResult = Awaited<
-      ReturnType<typeof apiService.listBundleSmartTargetingTags>
+      ReturnType<typeof apiService.listCampaignTagPerformance>
     >;
     let finishSecond!: (value: TagListResult) => void;
     const list = jest
-      .spyOn(apiService, 'listBundleSmartTargetingTags')
+      .spyOn(apiService, 'listCampaignTagPerformance')
       .mockResolvedValueOnce(
         response([tag(7)], 1, 1, {
           selectedTagIds: [7],
@@ -814,7 +823,7 @@ describe('report selected tags inside the details modal', () => {
     jest
       .spyOn(apiService, 'getCampaignActionMetrics')
       .mockReturnValue(new Promise<never>(() => {}));
-    const list = jest.spyOn(apiService, 'listBundleSmartTargetingTags');
+    const list = jest.spyOn(apiService, 'listCampaignTagPerformance');
     render(<ReportDetailsModal {...modalProps('excel-campaign', 'excel')} />);
 
     expect(screen.queryByRole('searchbox')).toBeNull();

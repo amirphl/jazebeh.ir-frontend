@@ -17,7 +17,7 @@ jest.mock('../../../services/adminApi', () => {
       getCampaignActionMetrics: jest.fn(),
       previewMultimediaByAdmin: jest.fn(),
       getAccessToken: jest.fn(),
-      listBundleSmartTargetingTags: jest.fn(),
+      listCampaignTagPerformance: jest.fn(),
       exportCampaignReport: jest.fn(),
     },
   };
@@ -72,14 +72,14 @@ beforeEach(() => {
     )
   );
   (adminApi.getAccessToken as any).mockReturnValue('admin-token');
-  (adminApi.listBundleSmartTargetingTags as any).mockResolvedValue(
+  (adminApi.listCampaignTagPerformance as any).mockResolvedValue(
     success({
       items: [
         {
           tag_id: 17,
           tag_display_title: 'Travel tag',
           tag_capacity: 1300,
-          test_phase_avg_ctr: 0.25,
+          campaign_ctr: 0.25,
         },
       ],
       pagination: { page: 1, limit: 20, total_items: 1, total_pages: 1 },
@@ -117,11 +117,11 @@ it('keeps review and shows bundle, targeting, costs and action metrics', async (
   expect(await screen.findByText('safe')).toBeTruthy();
   expect(await screen.findByText('Travel tag')).toBeTruthy();
   expect(screen.getAllByText('1,300').length).toBeGreaterThan(0);
-  expect(adminApi.listBundleSmartTargetingTags).toHaveBeenCalledWith(
+  expect(adminApi.listCampaignTagPerformance).toHaveBeenCalledWith(
     7,
     expect.objectContaining({
-      selected_campaign_uuid: 'send-7',
-      used_in_campaign: true,
+      page: 1,
+      page_size: 20,
     }),
     expect.any(AbortSignal)
   );
@@ -252,7 +252,7 @@ it('ignores a late campaign detail response after switching', async () => {
 });
 
 it('shows tag request failures without hiding the review', async () => {
-  (adminApi.listBundleSmartTargetingTags as any).mockResolvedValue({
+  (adminApi.listCampaignTagPerformance as any).mockResolvedValue({
     success: false,
   });
   render(<CampaignDetailsModal {...props()} />);

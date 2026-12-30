@@ -156,8 +156,7 @@ const ReportDetailsModal: React.FC<ReportDetailsModalProps> = ({
   const segmentationMethod = getSegmentationMethod(campaign, copy);
   const activeSelectionSummary =
     smartTargetingSummary &&
-    smartTargetingSummary.campaignUuid === campaign.uuid &&
-    smartTargetingSummary.bundleId === campaign.bundle_id
+    smartTargetingSummary.campaignUuid === campaign.uuid
       ? smartTargetingSummary.summary
       : null;
   const platformDetails = getPlatformChannelLabel(campaign, copy);
@@ -592,7 +591,6 @@ const ReportDetailsModal: React.FC<ReportDetailsModalProps> = ({
           <ReportSmartTargetingTagsTable
             key={`${campaign.uuid}:${campaign.bundle_id ?? 'none'}`}
             campaignUuid={campaign.uuid}
-            bundleId={campaign.bundle_id}
             accessToken={accessToken}
             onSelectionSummary={handleSelectionSummary}
           />

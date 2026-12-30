@@ -1,3 +1,8 @@
+import { campaignTagPerformanceQuery } from './campaignTagPerformanceQuery';
+import type {
+  CampaignTagPerformanceParams,
+  CampaignTagPerformanceResponse,
+} from '../types/campaign';
 import { ApiResponse } from './api';
 
 import { getApiUrl } from '../config/environment';
@@ -1300,6 +1305,18 @@ class AdminApiService {
   async getCampaignActionMetrics(id: number, signal?: AbortSignal) {
     return this.requestJson<import('../types/campaign').CampaignActionMetric>(
       `/admin/campaigns/${encodeURIComponent(String(id))}/action-metrics`,
+      { method: 'GET', headers: this.getAdminAuthHeaders('none'), signal },
+      {}
+    );
+  }
+
+  async listCampaignTagPerformance(
+    campaignId: number,
+    params: CampaignTagPerformanceParams,
+    signal?: AbortSignal
+  ) {
+    return this.requestJson<CampaignTagPerformanceResponse>(
+      `/admin/campaigns/${encodeURIComponent(String(campaignId))}/smart-targeting/tag-performance?${campaignTagPerformanceQuery(params)}`,
       { method: 'GET', headers: this.getAdminAuthHeaders('none'), signal },
       {}
     );
